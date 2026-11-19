@@ -1,11 +1,6 @@
-# germline-snv-cnv-sv
+# Clinical-Grade Germline Variant Calling, Annotation & GIAB Benchmarking Pipeline
 
-> **An end-to-end clinical germline Snakemake pipeline managed with Pixi for joint SNV/Indel, CNV, and SV calling (BWA, GATK4, CNVkit, Manta), clinical annotation (VEP & AnnotSV), ACMG-style prioritization, and GIAB HG002 validation.**
-
-![Snakemake](https://shields.io)
-![Pixi](https://shields.io)
-![Reference](https://shields.io)
-![Benchmark](https://shields.io)
+*End-to-end single-sample workflow detecting SNVs/Indels (`BWA` + `GATK4`), CNVs (`CNVkit`), and Structural Variants (`Manta`), paired with `Ensembl VEP`, `AnnotSV`, ACMG SF v3.2 triage, and automated `IGV` verification.*
 
 ---
 
