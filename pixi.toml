@@ -1,0 +1,72 @@
+[workspace]
+name = "germline-snv-cnv-sv"
+version = "0.1.0"
+description = "End-to-end clinical germline Snakemake pipeline for joint SNV/Indel, CNV, and SV calling, clinical annotation, and GIAB HG002 validation."
+channels = ["conda-forge", "bioconda"]
+platforms = ["linux-64", "osx-arm64"]
+
+# ------------------------------------------------------------------------------
+# Default environment: Snakemake, Alignment/QC, GATK4, CNVkit, Truvari & Python
+# ------------------------------------------------------------------------------
+[dependencies]
+python = ">=3.11,<3.13"
+snakemake = ">=8.14.0"
+fastp = ">=0.23.4"
+bwa = ">=0.7.18"
+samtools = ">=1.20"
+bcftools = ">=1.20"
+htslib = ">=1.20"
+bedtools = ">=2.31.1"
+gatk4 = ">=4.5.0.0"
+cnvkit = ">=0.9.11"
+mosdepth = ">=0.3.8"
+multiqc = ">=1.23"
+truvari = ">=4.2.2"
+pandas = ">=2.2.0"
+cyvcf2 = ">=0.31.1"
+jinja2 = ">=3.1.4"
+
+# ------------------------------------------------------------------------------
+# Feature: Legacy Python 2.7 tools (Manta SV caller & Illumina hap.py)
+# ------------------------------------------------------------------------------
+[feature.legacy-py2.dependencies]
+python = "2.7.*"
+manta = ">=1.6.0"
+hap-py = ">=0.3.15"
+samtools = ">=1.15"
+bcftools = ">=1.15"
+
+# ------------------------------------------------------------------------------
+# Feature: Heavy Perl/Tcl clinical annotation tools (Ensembl VEP & AnnotSV)
+# ------------------------------------------------------------------------------
+[feature.annotation.dependencies]
+ensembl-vep = ">=112.0"
+annotsv = ">=3.4.2"
+bcftools = ">=1.20"
+bedtools = ">=2.31.1"
+
+# ------------------------------------------------------------------------------
+# Feature: Headless IGV visual verification
+# ------------------------------------------------------------------------------
+[feature.igv.dependencies]
+igv = ">=2.17.4"
+xorg-x11-server-xvfb-cos7-x86_64 = "*"
+
+# ------------------------------------------------------------------------------
+# Environment definitions
+# ------------------------------------------------------------------------------
+[environments]
+default = { solve-group = "default" }
+legacy-py2 = { features = ["legacy-py2"], no-default-feature = true }
+annotation = { features = ["annotation"], no-default-feature = true }
+igv = { features = ["igv"], no-default-feature = true }
+
+# ------------------------------------------------------------------------------
+# Task shortcuts
+# ------------------------------------------------------------------------------
+[tasks]
+dry-run = "snakemake --configfile config/config_test.yaml --cores 8 -n"
+test = "snakemake --configfile config/config_test.yaml --cores 8 --printshellcmds"
+run-full = "snakemake --configfile config/config.yaml --cores 16 --printshellcmds"
+dag = "snakemake --configfile config/config_test.yaml --dag | dot -Tpng > docs/pipeline_dag.png"
+lint = "snakemake --lint"
