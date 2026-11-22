@@ -1,0 +1,22 @@
+# OS
+.DS_Store
+
+# Pixi environments
+.pixi/
+
+# Data (raw FASTQs, references, truth sets) — keep small test data tracked
+data/*
+!data/test/
+resources/reference/
+resources/truth/
+resources/cache/
+
+# Snakemake & outputs
+.snakemake/
+results/
+logs/
+benchmarks/
+
+# Python
+__pycache__/
+*.pyc
