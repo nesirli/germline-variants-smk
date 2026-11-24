@@ -1,8 +1,22 @@
 configfile: "config/config.yaml"
 
 include: "rules/common.smk"
-# include: "rules/reference.smk"
-# include: "rules/preprocess.smk"
-# include: "rules/variants.smk"
+include: "rules/resources.smk"
+include: "rules/preprocess.smk"
+# include: "rules/snv_indel.smk"
+# include: "rules/cnv.smk"
+# include: "rules/sv.smk"
 # include: "rules/annotate.smk"
-# include: "rules/reporting.smk"
+# include: "rules/prioritize.smk"
+# include: "rules/benchmark.smk"
+# include: "rules/report.smk"
+
+rule all:
+    input:
+        expand(RESULTS + "/qc/{sample}/{sample}_R1_fastqc.html", sample=SAMPLES),
+        expand(RESULTS + "/qc/{sample}/{sample}_R2_fastqc.html", sample=SAMPLES),
+        expand(RESULTS + "/align/{sample}/{sample}_recalibrated.bam", sample=SAMPLES),
+        expand(RESULTS + "/align/{sample}/{sample}_recalibrated.bam.bai", sample=SAMPLES),
+        expand(RESULTS + "/align/{sample}/{sample}_alignment_summary.txt", sample=SAMPLES),
+        expand(RESULTS + "/align/{sample}/{sample}_insert_size_metrics.txt", sample=SAMPLES),
+        expand(RESULTS + "/align/{sample}/{sample}_insert_size_histogram.pdf", sample=SAMPLES),
