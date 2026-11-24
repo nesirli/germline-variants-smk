@@ -1,16 +1,14 @@
 samplesheet: config/samples.test.tsv
 results_dir: results/test
 
-reference: reference/Homo_sapiens_assembly38.fasta
-dict: reference/Homo_sapiens_assembly38.dict
-funcotator_ref_version: hg38
-funcotator_version: v1.8.hg38.20230908g
-funcotator_dir: reference/funcotator
+reference: resources/Homo_sapiens_assembly38.fasta
+dict: resources/Homo_sapiens_assembly38.dict
 
-dbsnp: reference/gatk/Homo_sapiens_assembly38.dbsnp138.vcf.gz
+dbsnp: resources/gatk/Homo_sapiens_assembly38.dbsnp138.vcf.gz
+mills: "resources/gatk/Mills_and_1000G_gold_standard.indels.hg38.vcf.gz"
 known_sites:
-  - reference/gatk/Homo_sapiens_assembly38.dbsnp138.vcf.gz
-  - reference/gatk/Mills_and_1000G_gold_standard.indels.hg38.vcf.gz
+  - resources/gatk/Homo_sapiens_assembly38.dbsnp138.vcf.gz
+  - resources/gatk/Mills_and_1000G_gold_standard.indels.hg38.vcf.gz
 
 # Genotype-level hard filters.
 min_dp: 10
