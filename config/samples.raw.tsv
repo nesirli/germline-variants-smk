@@ -1,2 +1,2 @@
 sample	r1	r2
-HG002	data/raw/HG002_30x_R1.fastq.gz	data/raw/HG002_30x_R1.fastq.gz
+HG002	data/full/HG002_R1.fastq.gz	data/full/HG002_R2.fastq.gz
