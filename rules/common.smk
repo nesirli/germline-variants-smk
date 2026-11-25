@@ -40,6 +40,8 @@ MIN_GQ = config["min_gq"]
 INTERVALS = "" if MODE == "wgs" else "-L {} -ip 100".format(TARGETS)
 CNV = config["cnv"]
 CNV_CHROMS = ["chr{}".format(c) for c in list(range(1, 23)) + ["X", "Y"]]
+VEP = config["vep"]
+VEP_CACHE_DONE = "{}/{}_GRCh38.done".format(VEP["cache_dir"], VEP["version"])
 
 if MODE not in ("wgs", "exome", "panel"):
     raise ValueError("Unknown mode: {}".format(MODE))

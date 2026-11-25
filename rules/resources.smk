@@ -50,3 +50,24 @@ rule build_bwa_index:
             bwa index {input.fasta}
         ) >{log} 2>&1
         """
+
+
+rule download_vep_cache:
+    """Download the Ensembl VEP cache for GRCh38."""
+    output:
+        touch(VEP_CACHE_DONE),
+    log:
+        RESULTS + "/logs/resources/download_vep_cache.log",
+    params:
+        dir=VEP["cache_dir"],
+        tar="homo_sapiens_vep_{}_GRCh38.tar.gz".format(VEP["version"]),
+        url="https://ftp.ensembl.org/pub/release-{}/variation/indexed_vep_cache".format(VEP["version"]),
+    shell:
+        """
+        (
+            mkdir -p {params.dir}
+            wget -nv -c {params.url}/{params.tar} -O {params.dir}/{params.tar}
+            tar -xzf {params.dir}/{params.tar} -C {params.dir}
+            rm {params.dir}/{params.tar}
+        ) >{log} 2>&1
+        """

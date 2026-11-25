@@ -30,6 +30,11 @@ cnv:
   max_pvalue: 0.01
   max_q0: 0.5
 
+# Ensembl VEP
+vep:
+  version: 116
+  cache_dir: resources/vep
+
 # Gene lists are optional one-symbol-per-line files; set to null to skip.
 prioritization:
   min_gq: 30
