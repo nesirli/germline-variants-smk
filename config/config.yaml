@@ -1,12 +1,16 @@
+# Path to the samplesheet
 samplesheet: config/samples.test.tsv
+
+# Path to the results directory
 results_dir: results/test
 
+# Mode of operation
 mode: wgs        # wgs | exome | panel
 targets: null
 
+# Reference genome and associated files.
 reference: resources/Homo_sapiens_assembly38.fasta
 dict: resources/Homo_sapiens_assembly38.dict
-
 dbsnp: resources/gatk/Homo_sapiens_assembly38.dbsnp138.vcf.gz
 mills: "resources/gatk/Mills_and_1000G_gold_standard.indels.hg38.vcf.gz"
 known_sites:
@@ -26,7 +30,6 @@ cnv:
   max_pvalue: 0.01
   max_q0: 0.5
 
-# Lightweight variant prioritization (Funcotator effects + genotype QC).
 # Gene lists are optional one-symbol-per-line files; set to null to skip.
 prioritization:
   min_gq: 30
@@ -38,6 +41,7 @@ prioritization:
   acmg_sf_genes: null
   constrained_genes: null
 
+# Threads per tool
 threads:
   fastqc: 2
   trim_galore: 4
