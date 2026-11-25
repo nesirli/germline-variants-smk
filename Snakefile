@@ -20,3 +20,4 @@ rule all:
         expand(RESULTS + "/align/{sample}/{sample}_alignment_summary.txt", sample=SAMPLES),
         expand(RESULTS + "/align/{sample}/{sample}_insert_size_metrics.txt", sample=SAMPLES),
         expand(RESULTS + "/align/{sample}/{sample}_insert_size_histogram.pdf", sample=SAMPLES),
+        expand(RESULTS + "/var/{sample}/{sample}_hc_final.vcf.gz", sample=SAMPLES),

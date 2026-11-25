@@ -5,6 +5,8 @@ RESULTS = config.get("results_dir", "results")
 SAMPLESHEET = config["samplesheet"]
 THREADS = config.get("threads", {})
 JAVA_OPTS = config.get("java_opts", "-Xmx8g")
+MIN_DP = config["min_dp"]
+MIN_GQ = config["min_gq"]
 
 
 def read_sample_sheet(path):
