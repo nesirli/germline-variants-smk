@@ -67,7 +67,7 @@ rule align_reads:
         bam=RESULTS + "/align/{sample}/{sample}.bam",
         bai=RESULTS + "/align/{sample}/{sample}.bam.bai",
     log:
-        RESULTS + "/logs/align/{sample}/trim.log",
+        RESULTS + "/logs/align/{sample}/align.log",
     params:
         rg=lambda wildcards: (
             "@RG\\tID:{sample}\\tSM:{sample}\\tPL:ILLUMINA\\tLB:{sample}_lib"
@@ -118,6 +118,7 @@ rule base_recalibrator:
         ref=REF,
         fai=FAI,
         dict=DICT,
+        known_sites=KNOWN_SITES,
     output:
         table=RESULTS + "/recal/{sample}/{sample}_recal_data.table",
     log:

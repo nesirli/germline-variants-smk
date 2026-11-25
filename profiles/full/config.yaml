@@ -1,4 +1,4 @@
 cores: all
 config:
-  - samplesheet=config/samples.raw.tsv
-  - results_dir=results/raw
+  - samplesheet=config/samples.full.tsv
+  - results_dir=results/full
