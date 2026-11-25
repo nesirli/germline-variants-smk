@@ -66,7 +66,7 @@ samtools = ">=1.20"
 # Feature: Heavy Perl/Tcl clinical annotation tools (Ensembl VEP & AnnotSV)
 # ------------------------------------------------------------------------------
 [feature.annotation.dependencies]
-ensembl-vep = ">=112.0"
+ensembl-vep = "116.*"
 annotsv     = ">=3.4.2"
 bcftools    = ">=1.20"
 bedtools    = ">=2.31.1"
