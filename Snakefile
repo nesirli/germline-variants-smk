@@ -4,7 +4,8 @@ include: "rules/common.smk"
 include: "rules/resources.smk"
 include: "rules/preprocess.smk"
 include: "rules/snv_indel.smk"
-# include: "rules/cnv.smk"
+if MODE == "wgs":
+    include: "rules/cnv_wgs.smk"
 # include: "rules/sv.smk"
 # include: "rules/annotate.smk"
 # include: "rules/prioritize.smk"
@@ -21,3 +22,8 @@ rule all:
         expand(RESULTS + "/align/{sample}/{sample}_insert_size_metrics.txt", sample=SAMPLES),
         expand(RESULTS + "/align/{sample}/{sample}_insert_size_histogram.pdf", sample=SAMPLES),
         expand(RESULTS + "/var/{sample}/{sample}_hc_final.vcf.gz", sample=SAMPLES),
+
+if MODE == "wgs":
+    rule cnv:
+        input:
+            expand(RESULTS + "/cnv/{sample}/{sample}_cnv.vcf.gz", sample=SAMPLES),
