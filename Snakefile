@@ -13,7 +13,7 @@ if MODE == "wgs":
     include: "rules/sv.smk"
 
 
-# include: "rules/annotate.smk"
+include: "rules/annotate.smk"
 # include: "rules/prioritize.smk"
 # include: "rules/benchmark.smk"
 # include: "rules/report.smk"
