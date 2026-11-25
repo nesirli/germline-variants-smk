@@ -15,6 +15,7 @@ rule call_variants:
         RESULTS + "/logs/var/{sample}_hc_call_variants.log",
     params:
         java_opts=JAVA_OPTS,
+        intervals=INTERVALS,
     threads: nthreads("gatk", 4)
     shell:
         """
@@ -25,6 +26,7 @@ rule call_variants:
                 -O {output.gvcf} \
                 --native-pair-hmm-threads {threads} \
                 -ERC GVCF \
+                {params.intervals} \
                 --dbsnp {input.dbsnp}
         ) > {log} 2>&1
         """
@@ -204,6 +206,7 @@ rule hard_filter_snps:
                 -f PASS \
                 -e "FMT/DP<{params.min_dp} || FMT/GQ<{params.min_gq}" \
                 -Oz -o {output.vcf} {input.vcf}
+            bcftools index -t -f {output.vcf}
         ) > {log} 2>&1
         """
 
