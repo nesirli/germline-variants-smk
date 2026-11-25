@@ -3,10 +3,22 @@ import os
 
 RESULTS = config.get("results_dir", "results")
 SAMPLESHEET = config["samplesheet"]
+MODE = config["mode"]
+TARGETS = config.get("targets")
 THREADS = config.get("threads", {})
 JAVA_OPTS = config.get("java_opts", "-Xmx8g")
 MIN_DP = config["min_dp"]
 MIN_GQ = config["min_gq"]
+
+if MODE not in ("wgs", "exome", "panel"):
+    raise ValueError("Unknown mode: {}".format(MODE))
+if MODE != "wgs" and not TARGETS:
+    raise ValueError("Mode {} needs a targets BED".format(MODE))
+
+INTERVALS = "" if MODE == "wgs" else "-L {} -ip 100".format(TARGETS)
+
+CNV = config["cnv"]
+CNV_CHROMS = ["chr{}".format(c) for c in list(range(1, 23)) + ["X", "Y"]]
 
 
 def read_sample_sheet(path):

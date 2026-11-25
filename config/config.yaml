@@ -1,6 +1,9 @@
 samplesheet: config/samples.test.tsv
 results_dir: results/test
 
+mode: wgs        # wgs | exome | panel
+targets: null
+
 reference: resources/Homo_sapiens_assembly38.fasta
 dict: resources/Homo_sapiens_assembly38.dict
 
@@ -16,6 +19,12 @@ min_gq: 10
 
 # Heap size passed to GATK Java tools.
 java_opts: "-Xmx8g"
+
+# CNVnator (WGS)
+cnv:
+  bin_size: 100
+  max_pvalue: 0.01
+  max_q0: 0.5
 
 # Lightweight variant prioritization (Funcotator effects + genotype QC).
 # Gene lists are optional one-symbol-per-line files; set to null to skip.
