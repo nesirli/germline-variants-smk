@@ -13,10 +13,10 @@ rule call_variants:
         tbi=RESULTS + "/var/{sample}/{sample}_hc.g.vcf.gz.tbi",
     log:
         RESULTS + "/logs/var/{sample}_hc_call_variants.log",
+    threads: nthreads("gatk", 4)
     params:
         java_opts=JAVA_OPTS,
         intervals=INTERVALS,
-    threads: nthreads("gatk", 4)
     shell:
         """
         (
@@ -28,8 +28,9 @@ rule call_variants:
                 -ERC GVCF \
                 {params.intervals} \
                 --dbsnp {input.dbsnp}
-        ) > {log} 2>&1
+        ) >{log} 2>&1
         """
+
 
 rule genotype_variants:
     """Convert the per-sample GVCF to a genotyped VCF."""
@@ -56,8 +57,9 @@ rule genotype_variants:
                 -V {input.gvcf} \
                 -O {output.vcf} \
                 --dbsnp {input.dbsnp}
-        ) > {log} 2>&1
+        ) >{log} 2>&1
         """
+
 
 rule select_snps:
     """Split SNPs from the raw variant calls."""
@@ -82,8 +84,9 @@ rule select_snps:
                 -V {input.vcf} \
                 -select-type SNP \
                 -O {output.vcf}
-        ) > {log} 2>&1
+        ) >{log} 2>&1
         """
+
 
 rule select_indels:
     """Split indels from the raw variant calls."""
@@ -109,8 +112,9 @@ rule select_indels:
                 -select-type INDEL \
                 -select-type MIXED \
                 -O {output.vcf}
-        ) > {log} 2>&1
+        ) >{log} 2>&1
         """
+
 
 rule soft_filter_snps:
     """Apply GATK site- and genotype-level filters to SNPs."""
@@ -147,8 +151,9 @@ rule soft_filter_snps:
                 -genotype-filter-name "DP_filter" \
                 -genotype-filter-expression "GQ < {params.min_gq}" \
                 -genotype-filter-name "GQ_filter"
-        ) > {log} 2>&1
+        ) >{log} 2>&1
         """
+
 
 rule soft_filter_indels:
     """Apply GATK site- and genotype-level filters to indels."""
@@ -183,8 +188,9 @@ rule soft_filter_indels:
                 -genotype-filter-name "DP_filter" \
                 -genotype-filter-expression "GQ < {params.min_gq}" \
                 -genotype-filter-name "GQ_filter"
-        ) > {log} 2>&1
+        ) >{log} 2>&1
         """
+
 
 rule hard_filter_snps:
     """Keep PASS SNPs with genotypes above the DP/GQ thresholds."""
@@ -207,8 +213,9 @@ rule hard_filter_snps:
                 -e "FMT/DP<{params.min_dp} || FMT/GQ<{params.min_gq}" \
                 -Oz -o {output.vcf} {input.vcf}
             bcftools index -t -f {output.vcf}
-        ) > {log} 2>&1
+        ) >{log} 2>&1
         """
+
 
 rule hard_filter_indels:
     """Keep PASS indels with genotypes above the DP/GQ thresholds."""
@@ -231,8 +238,9 @@ rule hard_filter_indels:
                 -e "FMT/DP<{params.min_dp} || FMT/GQ<{params.min_gq}" \
                 -Oz -o {output.vcf} {input.vcf}
             bcftools index -t -f {output.vcf}
-        ) > {log} 2>&1
+        ) >{log} 2>&1
         """
+
 
 rule merge_variants:
     """Merge final SNPs and indels into one analysis VCF."""
@@ -247,11 +255,11 @@ rule merge_variants:
     params:
         java_opts=JAVA_OPTS,
     shell:
-         """
-         (
+        """
+        (
             gatk --java-options '{params.java_opts}' MergeVcfs \
                 -I {input.snps} \
                 -I {input.indels} \
                 -O {output.vcf}
-         ) > {log} 2>&1
-         """
+        ) >{log} 2>&1
+        """

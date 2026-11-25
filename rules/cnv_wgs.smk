@@ -14,15 +14,16 @@ rule call_cnvs:
         bin=CNV["bin_size"],
     shell:
         """
-         (
+        (
             cnv="pixi run -e cnvnator cnvnator -root {output.root} -chrom {params.chroms}"
             $cnv -tree {input.bam}
             $cnv -fasta {input.ref} -his {params.bin}
             $cnv -stat {params.bin}
             $cnv -partition {params.bin}
-            $cnv -call {params.bin} > {output.calls}
-         ) > {log} 2>&1
-         """
+            $cnv -call {params.bin} >{output.calls}
+        ) >{log} 2>&1
+        """
+
 
 rule convert_cnvs:
     """Convert CNVnator calls to VCF."""
@@ -35,12 +36,13 @@ rule convert_cnvs:
         RESULTS + "/logs/cnv/{sample}/convert_cnvs.log",
     shell:
         """
-         (
+        (
             pixi run -e cnvnator cnvnator2VCF.pl -prefix {wildcards.sample} -reference GRCh38 {input.calls} \
                 | bcftools reheader --fai {input.fai} -n {wildcards.sample} - \
                 | bcftools sort -Oz -o {output.vcf}
-         ) > {log} 2>&1
-         """
+        ) >{log} 2>&1
+        """
+
 
 rule filter_cnvs:
     """Filter CNVs by e-value and q0."""
@@ -61,5 +63,5 @@ rule filter_cnvs:
                 -i "INFO/natorP1<{params.max_pvalue} && INFO/natorQ0<{params.max_q0}" \
                 -Oz -o {output.vcf} {input.vcf}
             bcftools index -t -f {output.vcf}
-        ) > {log} 2>&1
+        ) >{log} 2>&1
         """

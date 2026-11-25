@@ -10,9 +10,9 @@ rule raw_fastqc:
         zip2=RESULTS + "/qc/{sample}/{sample}_R2_fastqc.zip",
     log:
         RESULTS + "/logs/qc/{sample}/fastqc_raw.log",
+    threads: nthreads("fastqc", 2)
     params:
         outdir=RESULTS + "/qc/{sample}",
-    threads: nthreads("fastqc", 2)
     shell:
         """
         (
@@ -20,8 +20,9 @@ rule raw_fastqc:
                 --threads {threads} \
                 --outdir {params.outdir} \
                 {input.r1} {input.r2}
-        ) > {log} 2>&1
+        ) >{log} 2>&1
         """
+
 
 rule trim_reads:
     """Trim adapters and low-quality bases with Trim Galore."""
@@ -35,9 +36,9 @@ rule trim_reads:
         report2=RESULTS + "/trim/{sample}/{sample}_R2.fastq.gz_trimming_report.txt",
     log:
         RESULTS + "/logs/trim/{sample}/trim.log",
+    threads: nthreads("trim_galore", 2)
     params:
         outdir=RESULTS + "/trim/{sample}",
-    threads: nthreads("trim_galore", 2)
     shell:
         """
         (
@@ -50,8 +51,9 @@ rule trim_reads:
                 --cores {threads} \
                 --output_dir {params.outdir} \
                 {input.r1} {input.r2}
-        ) > {log} 2>&1
+        ) >{log} 2>&1
         """
+
 
 rule align_reads:
     """Align trimmed reads with BWA-MEM and coordinate-sort the BAM."""
@@ -60,20 +62,18 @@ rule align_reads:
         t2=RESULTS + "/trim/{sample}/{sample}_R2_val_2.fq.gz",
         ref=REF,
         fai=FAI,
-        index=[
-            REF + ext for ext in (".amb", ".ann", ".bwt", ".pac", ".sa")
-        ],
+        index=[REF + ext for ext in (".amb", ".ann", ".bwt", ".pac", ".sa")],
     output:
         bam=RESULTS + "/align/{sample}/{sample}.bam",
         bai=RESULTS + "/align/{sample}/{sample}.bam.bai",
     log:
         RESULTS + "/logs/align/{sample}/align.log",
+    threads: nthreads("bwa", 2)
     params:
         rg=lambda wildcards: (
             "@RG\\tID:{sample}\\tSM:{sample}\\tPL:ILLUMINA\\tLB:{sample}_lib"
         ).format(sample=wildcards.sample),
         outdir=RESULTS + "/align/{sample}",
-    threads: nthreads("bwa", 2)
     shell:
         """
         (
@@ -81,8 +81,9 @@ rule align_reads:
             bwa mem -t {threads} -R '{params.rg}' {input.ref} {input.t1} {input.t2} \
                 | samtools sort -@ {threads} -o {output.bam} -
             samtools index {output.bam}
-        ) > {log} 2>&1
+        ) >{log} 2>&1
         """
+
 
 rule mark_duplicates:
     """Mark PCR/optical duplicates with GATK MarkDuplicates."""
@@ -95,9 +96,9 @@ rule mark_duplicates:
         metrics=RESULTS + "/align/{sample}/{sample}_duplicate_metrics.txt",
     log:
         RESULTS + "/logs/align/{sample}_mark_duplicates.log",
+    threads: nthreads("gatk", 4)
     params:
         java_opts=JAVA_OPTS,
-    threads: nthreads("gatk", 4)
     shell:
         """
         (
@@ -107,8 +108,9 @@ rule mark_duplicates:
                 -M {output.metrics} \
                 --CREATE_INDEX false
             samtools index {output.bam}
-        ) > {log} 2>&1
+        ) >{log} 2>&1
         """
+
 
 rule base_recalibrator:
     """Build the BQSR recalibration table."""
@@ -123,12 +125,12 @@ rule base_recalibrator:
         table=RESULTS + "/recal/{sample}/{sample}_recal_data.table",
     log:
         RESULTS + "/logs/recal/{sample}_base_recalibrator.log",
+    threads: nthreads("gatk", 4)
     params:
         java_opts=JAVA_OPTS,
         known_sites=lambda wildcards: " ".join(
             "--known-sites {}".format(path) for path in KNOWN_SITES
         ),
-    threads: nthreads("gatk", 4)
     shell:
         """
         (
@@ -137,8 +139,9 @@ rule base_recalibrator:
                 -R {input.ref} \
                 {params.known_sites} \
                 -O {output.table}
-        ) > {log} 2>&1
+        ) >{log} 2>&1
         """
+
 
 rule apply_bqsr:
     """Apply base quality score recalibration."""
@@ -154,9 +157,9 @@ rule apply_bqsr:
         bai=RESULTS + "/align/{sample}/{sample}_recalibrated.bam.bai",
     log:
         RESULTS + "/logs/align/{sample}_apply_bqsr.log",
+    threads: nthreads("gatk", 4)
     params:
         java_opts=JAVA_OPTS,
-    threads: nthreads("gatk", 4)
     shell:
         """
         (
@@ -167,8 +170,9 @@ rule apply_bqsr:
                 --create-output-bam-index false \
                 -O {output.bam}
             samtools index {output.bam}
-        ) > {log} 2>&1
+        ) >{log} 2>&1
         """
+
 
 rule collect_alignment_metrics:
     """Collect GATK alignment summary metrics."""
@@ -182,9 +186,9 @@ rule collect_alignment_metrics:
         metrics=RESULTS + "/align/{sample}/{sample}_alignment_summary.txt",
     log:
         RESULTS + "/logs/align/{sample}_collect_alignment_metrics.log",
+    threads: nthreads("gatk", 4)
     params:
         java_opts=JAVA_OPTS,
-    threads: nthreads("gatk", 4)
     shell:
         """
         (
@@ -192,8 +196,9 @@ rule collect_alignment_metrics:
                 -R {input.ref} \
                 -I {input.bam} \
                 -O {output.metrics}
-        ) > {log} 2>&1
+        ) >{log} 2>&1
         """
+
 
 rule collect_insert_size_metrics:
     """Collect insert-size metrics and the histogram PDF."""
@@ -205,9 +210,9 @@ rule collect_insert_size_metrics:
         histogram=RESULTS + "/align/{sample}/{sample}_insert_size_histogram.pdf",
     log:
         RESULTS + "/logs/align/{sample}_collect_insert_size_metrics.log",
+    threads: nthreads("gatk", 4)
     params:
         java_opts=JAVA_OPTS,
-    threads: nthreads("gatk", 4)
     shell:
         """
         (
@@ -215,5 +220,5 @@ rule collect_insert_size_metrics:
                 -I {input.bam} \
                 -O {output.metrics} \
                 -H {output.histogram}
-        ) > {log} 2>&1
+        ) >{log} 2>&1
         """
