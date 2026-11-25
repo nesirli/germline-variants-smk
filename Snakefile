@@ -1,29 +1,52 @@
 configfile: "config/config.yaml"
 
+
 include: "rules/common.smk"
 include: "rules/resources.smk"
 include: "rules/preprocess.smk"
 include: "rules/snv_indel.smk"
+
+
 if MODE == "wgs":
+
     include: "rules/cnv_wgs.smk"
-# include: "rules/sv.smk"
+    include: "rules/sv.smk"
+
+
 # include: "rules/annotate.smk"
 # include: "rules/prioritize.smk"
 # include: "rules/benchmark.smk"
 # include: "rules/report.smk"
+
 
 rule all:
     input:
         expand(RESULTS + "/qc/{sample}/{sample}_R1_fastqc.html", sample=SAMPLES),
         expand(RESULTS + "/qc/{sample}/{sample}_R2_fastqc.html", sample=SAMPLES),
         expand(RESULTS + "/align/{sample}/{sample}_recalibrated.bam", sample=SAMPLES),
-        expand(RESULTS + "/align/{sample}/{sample}_recalibrated.bam.bai", sample=SAMPLES),
-        expand(RESULTS + "/align/{sample}/{sample}_alignment_summary.txt", sample=SAMPLES),
-        expand(RESULTS + "/align/{sample}/{sample}_insert_size_metrics.txt", sample=SAMPLES),
-        expand(RESULTS + "/align/{sample}/{sample}_insert_size_histogram.pdf", sample=SAMPLES),
+        expand(
+            RESULTS + "/align/{sample}/{sample}_recalibrated.bam.bai", sample=SAMPLES
+        ),
+        expand(
+            RESULTS + "/align/{sample}/{sample}_alignment_summary.txt", sample=SAMPLES
+        ),
+        expand(
+            RESULTS + "/align/{sample}/{sample}_insert_size_metrics.txt",
+            sample=SAMPLES,
+        ),
+        expand(
+            RESULTS + "/align/{sample}/{sample}_insert_size_histogram.pdf",
+            sample=SAMPLES,
+        ),
         expand(RESULTS + "/var/{sample}/{sample}_hc_final.vcf.gz", sample=SAMPLES),
 
+
 if MODE == "wgs":
+
     rule cnv:
         input:
             expand(RESULTS + "/cnv/{sample}/{sample}_cnv.vcf.gz", sample=SAMPLES),
+
+    rule sv:
+        input:
+            expand(RESULTS + "/sv/{sample}/{sample}_sv.vcf.gz", sample=SAMPLES),

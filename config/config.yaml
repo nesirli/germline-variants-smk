@@ -44,3 +44,4 @@ threads:
   bwa: 8
   samtools: 4
   gatk: 4
+  manta: 8
