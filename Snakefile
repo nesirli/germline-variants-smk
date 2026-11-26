@@ -39,6 +39,7 @@ rule all:
             sample=SAMPLES,
         ),
         expand(RESULTS + "/var/{sample}/{sample}_hc_final.vcf.gz", sample=SAMPLES),
+        expand(RESULTS + "/annot/{sample}/{sample}_vep.vcf.gz", sample=SAMPLES),
 
 
 if MODE == "wgs":

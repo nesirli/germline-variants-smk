@@ -54,3 +54,4 @@ threads:
   samtools: 4
   gatk: 4
   manta: 8
+  vep: 4
