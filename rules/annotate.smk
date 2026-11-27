@@ -64,25 +64,52 @@ rule annotate_snv_indel_vep:
         """
 
 
-# if MODE == "wgs":
-#     rule annotate_cnvs:
-#         """Annotate CNVs with AnnotSV."""
-#         input:
-#         output:
-#         log:
-#         threads:
-#         params:
-#         shell:
-#             """
-#         """
+if MODE == "wgs":
 
-#     rule annotate_svs:
-#         """Annotate SVs with AnnotSV."""
-#         input:
-#         output:
-#         log:
-#         threads:
-#         params:
-#         shell:
-#             """
-#             """
+    rule annotate_cnv_annotsv:
+        """Annotate CNVs with AnnotSV."""
+        input:
+            vcf=RESULTS + "/cnv/{sample}/{sample}_cnv.vcf.gz",
+            tbi=RESULTS + "/cnv/{sample}/{sample}_cnv.vcf.gz.tbi",
+            annotations=ANNOTSV_DONE,
+        output:
+            tsv=RESULTS + "/annot/{sample}/{sample}_cnv_annotated.tsv",
+        log:
+            RESULTS + "/logs/annot/{sample}_annotate_variants_cnv.log",
+        params:
+            genome_build="GRCh38",
+            annotations_dir=ANNOTSV["annotations_dir"],
+        shell:
+            """
+            (
+                pixi run -e annotation AnnotSV \
+                    -SVinputFile {input.vcf} \
+                    -genomeBuild {params.genome_build} \
+                    -annotationsDir {params.annotations_dir} \
+                    -outputFile {output.tsv}
+            ) >{log} 2>&1
+            """
+
+    rule annotate_sv_annotsv:
+        """Annotate SVs with AnnotSV."""
+        input:
+            vcf=RESULTS + "/sv/{sample}/{sample}_sv.vcf.gz",
+            tbi=RESULTS + "/sv/{sample}/{sample}_sv.vcf.gz.tbi",
+            annotations=ANNOTSV_DONE,
+        output:
+            tsv=RESULTS + "/annot/{sample}/{sample}_sv_annotated.tsv",
+        log:
+            RESULTS + "/logs/annot/{sample}_annotate_variants_sv.log",
+        params:
+            genome_build="GRCh38",
+            annotations_dir=ANNOTSV["annotations_dir"],
+        shell:
+            """
+            (
+                pixi run -e annotation AnnotSV \
+                    -SVinputFile {input.vcf} \
+                    -genomeBuild {params.genome_build} \
+                    -annotationsDir {params.annotations_dir} \
+                    -outputFile {output.tsv}
+            ) >{log} 2>&1
+            """

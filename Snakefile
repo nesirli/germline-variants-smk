@@ -14,6 +14,8 @@ if MODE == "wgs":
 
 
 include: "rules/annotate.smk"
+
+
 # include: "rules/prioritize.smk"
 # include: "rules/benchmark.smk"
 # include: "rules/report.smk"
@@ -47,7 +49,13 @@ if MODE == "wgs":
     rule cnv:
         input:
             expand(RESULTS + "/cnv/{sample}/{sample}_cnv.vcf.gz", sample=SAMPLES),
+            expand(
+                RESULTS + "/annot/{sample}/{sample}_cnv_annotated.tsv", sample=SAMPLES
+            ),
 
     rule sv:
         input:
             expand(RESULTS + "/sv/{sample}/{sample}_sv.vcf.gz", sample=SAMPLES),
+            expand(
+                RESULTS + "/annot/{sample}/{sample}_sv_annotated.tsv", sample=SAMPLES
+            ),
