@@ -46,7 +46,7 @@ giab:
   dir: resources/giab
 
 # Gene lists are optional one-symbol-per-line files; set to null to skip.
-prioritization:
+prioritisation:
   min_gq: 30
   min_dp: 15
   het_ab_min: 0.25
@@ -55,6 +55,8 @@ prioritization:
   mendelian_genes: null
   acmg_sf_genes: null
   constrained_genes: null
+  max_af: 0.01
+  min_acmg_class: 4
 
 # Threads per tool
 threads:

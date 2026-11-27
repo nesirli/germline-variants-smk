@@ -48,6 +48,7 @@ rule annotate_snv_indel_vep:
                 --output_file {output.vcf} \
                 --stats_file {output.stats} \
                 --vcf \
+                --pick \
                 --compress_output bgzip \
                 --offline \
                 --cache \

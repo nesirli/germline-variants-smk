@@ -46,6 +46,12 @@ ANNOTSV = config["annotsv"]
 ANNOTSV_DONE = "{}/{}.done".format(ANNOTSV["annotations_dir"], ANNOTSV["version"])
 GIAB = config["giab"]
 GIAB_PREFIX = "{}/HG002_GRCh38_{}".format(GIAB["dir"], GIAB["version"])
+PRIO = config["prioritisation"]
+GENE_LISTS = {
+    name: PRIO[name]
+    for name in ("mendelian_genes", "acmg_sf_genes", "constrained_genes")
+    if PRIO.get(name)
+}
 
 if MODE not in ("wgs", "exome", "panel"):
     raise ValueError("Unknown mode: {}".format(MODE))
