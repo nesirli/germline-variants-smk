@@ -34,6 +34,8 @@ rule trim_reads:
         t2=RESULTS + "/trim/{sample}/{sample}_R2_val_2.fq.gz",
         report1=RESULTS + "/trim/{sample}/{sample}_R1.fastq.gz_trimming_report.txt",
         report2=RESULTS + "/trim/{sample}/{sample}_R2.fastq.gz_trimming_report.txt",
+        json1=RESULTS + "/trim/{sample}/{sample}_R1.fastq.gz_trimming_report.json",
+        json2=RESULTS + "/trim/{sample}/{sample}_R2.fastq.gz_trimming_report.json",
     log:
         RESULTS + "/logs/trim/{sample}/trim.log",
     threads: nthreads("trim_galore", 2)
