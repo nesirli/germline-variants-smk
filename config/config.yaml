@@ -35,6 +35,11 @@ vep:
   version: 116
   cache_dir: resources/vep
 
+# AnnotSV
+annotsv:
+  version: "3.5"
+  annotations_dir: resources/annotsv
+
 # Gene lists are optional one-symbol-per-line files; set to null to skip.
 prioritization:
   min_gq: 30

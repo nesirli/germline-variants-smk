@@ -61,7 +61,30 @@ rule download_vep_cache:
     params:
         dir=VEP["cache_dir"],
         tar="homo_sapiens_vep_{}_GRCh38.tar.gz".format(VEP["version"]),
-        url="https://ftp.ensembl.org/pub/release-{}/variation/indexed_vep_cache".format(VEP["version"]),
+        url="https://ftp.ensembl.org/pub/release-{}/variation/indexed_vep_cache".format(
+            VEP["version"]
+        ),
+    shell:
+        """
+        (
+            mkdir -p {params.dir}
+            wget -nv -c {params.url}/{params.tar} -O {params.dir}/{params.tar}
+            tar -xzf {params.dir}/{params.tar} -C {params.dir}
+            rm {params.dir}/{params.tar}
+        ) >{log} 2>&1
+        """
+
+
+rule download_annotsv_annotations:
+    """Download the AnnotSV human annotation files."""
+    output:
+        touch(ANNOTSV_DONE),
+    log:
+        RESULTS + "/logs/resources/download_annotsv_annotations.log",
+    params:
+        dir=ANNOTSV["annotations_dir"],
+        tar="Annotations_Human_{}.tar.gz".format(ANNOTSV["version"]),
+        url="https://www.lbgi.fr/~geoffroy/Annotations",
     shell:
         """
         (
