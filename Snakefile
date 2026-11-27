@@ -14,11 +14,9 @@ if MODE == "wgs":
 
 
 include: "rules/annotate.smk"
-
-
 # include: "rules/prioritize.smk"
 # include: "rules/benchmark.smk"
-# include: "rules/report.smk"
+include: "rules/report.smk"
 
 
 rule all:
@@ -42,6 +40,7 @@ rule all:
         ),
         expand(RESULTS + "/var/{sample}/{sample}_hc_final.vcf.gz", sample=SAMPLES),
         expand(RESULTS + "/annot/{sample}/{sample}_vep.vcf.gz", sample=SAMPLES),
+        RESULTS + "/qc/multiqc/multiqc_report.html",
 
 
 if MODE == "wgs":

@@ -65,3 +65,4 @@ threads:
   gatk: 4
   manta: 8
   vep: 4
+  mosdepth: 4
