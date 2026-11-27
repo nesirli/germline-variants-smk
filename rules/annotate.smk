@@ -8,7 +8,7 @@ rule normalize_variants:
         vcf=RESULTS + "/annot/{sample}/{sample}_norm.vcf.gz",
         tbi=RESULTS + "/annot/{sample}/{sample}_norm.vcf.gz.tbi",
     log:
-        RESULTS + "/logs/annot/{sample}_normalize_variants.log"
+        RESULTS + "/logs/annot/{sample}_normalize_variants.log",
     shell:
         """
         (
@@ -21,20 +21,21 @@ rule normalize_variants:
         ) >{log} 2>&1
         """
 
-rule annotate_variants:
+
+rule annotate_snv_indel_vep:
     """Annotate SNVs and indels with Ensembl VEP."""
     input:
         vcf=RESULTS + "/annot/{sample}/{sample}_norm.vcf.gz",
         tbi=RESULTS + "/annot/{sample}/{sample}_norm.vcf.gz.tbi",
         ref=REF,
         fai=FAI,
-        cache=VEP_CACHE_DONE
+        cache=VEP_CACHE_DONE,
     output:
         vcf=RESULTS + "/annot/{sample}/{sample}_vep.vcf.gz",
         tbi=RESULTS + "/annot/{sample}/{sample}_vep.vcf.gz.tbi",
         stats=RESULTS + "/annot/{sample}/{sample}_vep_summary.html",
     log:
-        RESULTS + "/logs/annot/{sample}_annotate_variants.log"
+        RESULTS + "/logs/annot/{sample}_annotate_variants_snv_indel.log",
     threads: nthreads("vep", 4)
     params:
         cache_dir=VEP["cache_dir"],
@@ -42,7 +43,7 @@ rule annotate_variants:
     shell:
         """
         (
-            vep \
+            pixi run -e annotation vep \
                 --input_file {input.vcf} \
                 --output_file {output.vcf} \
                 --stats_file {output.stats} \
@@ -58,9 +59,10 @@ rule annotate_variants:
                 --everything \
                 --fork {threads} \
                 --force_overwrite
-            tabix -p vcf {output.vcf}
+            pixi run -e annotation tabix -p vcf {output.vcf}
         ) >{log} 2>&1
         """
+
 
 # if MODE == "wgs":
 #     rule annotate_cnvs:
