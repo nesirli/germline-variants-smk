@@ -44,6 +44,8 @@ VEP = config["vep"]
 VEP_CACHE_DONE = "{}/{}_GRCh38.done".format(VEP["cache_dir"], VEP["version"])
 ANNOTSV = config["annotsv"]
 ANNOTSV_DONE = "{}/{}.done".format(ANNOTSV["annotations_dir"], ANNOTSV["version"])
+GIAB = config["giab"]
+GIAB_PREFIX = "{}/HG002_GRCh38_{}".format(GIAB["dir"], GIAB["version"])
 
 if MODE not in ("wgs", "exome", "panel"):
     raise ValueError("Unknown mode: {}".format(MODE))

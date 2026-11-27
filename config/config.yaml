@@ -40,6 +40,11 @@ annotsv:
   version: "3.5"
   annotations_dir: resources/annotsv
 
+# GIAB HG002 truth sets (benchmarking only)
+giab:
+  version: v5.0q
+  dir: resources/giab
+
 # Gene lists are optional one-symbol-per-line files; set to null to skip.
 prioritization:
   min_gq: 30

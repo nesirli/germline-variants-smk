@@ -94,3 +94,30 @@ rule download_annotsv_annotations:
             rm {params.dir}/{params.tar}
         ) >{log} 2>&1
         """
+
+
+rule download_giab_truth:
+    """Download the GIAB HG002 GRCh38 small-variant and SV truth sets."""
+    output:
+        smvar_vcf=GIAB_PREFIX + "_smvar.vcf.gz",
+        smvar_tbi=GIAB_PREFIX + "_smvar.vcf.gz.tbi",
+        smvar_bed=GIAB_PREFIX + "_smvar.benchmark.bed",
+        stvar_vcf=GIAB_PREFIX + "_stvar.vcf.gz",
+        stvar_tbi=GIAB_PREFIX + "_stvar.vcf.gz.tbi",
+        stvar_bed=GIAB_PREFIX + "_stvar.benchmark.bed",
+    log:
+        RESULTS + "/logs/resources/download_giab_truth.log",
+    params:
+        dir=GIAB["dir"],
+        url="https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/{}".format(
+            GIAB["version"]
+        ),
+    shell:
+        """
+        (
+            mkdir -p {params.dir}
+            for f in {output}; do
+                wget -nv -c {params.url}/$(basename $f) -O $f
+            done
+        ) >{log} 2>&1
+        """
