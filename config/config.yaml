@@ -1,8 +1,8 @@
 # Path to the samplesheet
-samplesheet: config/samples.test.tsv
+samplesheet: config/samples.ci.tsv
 
 # Path to the results directory
-results_dir: results/test
+results_dir: results/ci
 
 # Mode of operation
 mode: wgs        # wgs | exome | panel
