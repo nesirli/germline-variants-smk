@@ -29,6 +29,8 @@ pixi run giab        # HG002 ~30x with benchmarking
 pixi run patient     # PGP-UK personal genome with report
 ```
 
+On a SLURM cluster, submit the whole run as one job: `sbatch run_pipeline.slurm giab` (or `patient`, `ci`). Set the partition and account at the top of the script first.
+
 The downloads are about 300 GB in total. CNVnator, Manta, hap.py and Truvari only install on linux-64.
 
 ## Profiles
