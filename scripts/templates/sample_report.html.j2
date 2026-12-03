@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ sample }} germline report</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 1200px; color: #222; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.85rem; margin-bottom: 2rem; }
+  th, td { border: 1px solid #ddd; padding: 4px 8px; text-align: left; }
+  th { background: #f4f4f4; }
+  .tier1 { background: #fdecea; } .tier2 { background: #fff8e1; }
+  img { max-width: 100%; border: 1px solid #ddd; margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+<h1>{{ sample }}</h1>
+<p>Mode: {{ mode }} · Mean coverage: {{ "%.1f"|format(mean_cov) if mean_cov else "NA" }}x
+   · Bases &ge; {{ min_depth }}x: {{ pct_at_depth }}%</p>
+
+{% if happy or truvari %}
+<h2>GIAB benchmark</h2>
+<table>
+  <tr><th>Type</th><th>Precision</th><th>Recall</th><th>F1</th></tr>
+  {% for m in happy %}
+  <tr><td>{{ m.type }}</td><td>{{ "%.4f"|format(m.precision) }}</td>
+      <td>{{ "%.4f"|format(m.recall) }}</td><td>{{ "%.4f"|format(m.f1) }}</td></tr>
+  {% endfor %}
+  {% if truvari %}
+  <tr><td>SV</td><td>{{ "%.4f"|format(truvari.precision) }}</td>
+      <td>{{ "%.4f"|format(truvari.recall) }}</td><td>{{ "%.4f"|format(truvari.f1) }}</td></tr>
+  {% endif %}
+</table>
+{% endif %}
+
+{% for name, rows in tables.items() %}
+<h2>Prioritised {{ name|replace("_", " ") }} ({{ rows|length }})</h2>
+{% if rows %}
+<table>
+  <tr>{% for col in rows[0].keys() %}<th>{{ col }}</th>{% endfor %}</tr>
+  {% for row in rows %}
+  <tr class="tier{{ row.tier }}">{% for v in row.values() %}<td>{{ v }}</td>{% endfor %}</tr>
+  {% endfor %}
+</table>
+{% else %}<p>No variants passed the filters.</p>{% endif %}
+{% endfor %}
+
+{% if snapshots %}
+<h2>IGV snapshots</h2>
+{% for s in snapshots %}
+<h3>{{ s.name }}</h3>
+<img src="data:image/png;base64,{{ s.data }}" alt="{{ s.name }}">
+{% endfor %}
+{% endif %}
+</body>
+</html>
