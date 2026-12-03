@@ -134,7 +134,7 @@ rule build_bwa_index:
 
 
 rule download_vep_cache:
-    """Download the Ensembl VEP cache for GRCh38."""
+    """Download the Ensembl VEP cache for GRCh38 (parallel streams, as Ensembl throttles each one)."""
     output:
         touch(VEP_CACHE_DONE),
     log:
@@ -149,8 +149,8 @@ rule download_vep_cache:
         """
         (
             mkdir -p {params.dir}
-            wget -nv -c {params.url}/{params.tar} -O {params.dir}/{params.tar}
-            tar -xzf {params.dir}/{params.tar} -C {params.dir}
+            scripts/fetch_parallel.sh {params.url}/{params.tar} {params.dir}/{params.tar} 32
+            pigz -dc {params.dir}/{params.tar} | tar -x -C {params.dir}
             rm {params.dir}/{params.tar}
         ) >{log} 2>&1
         """
@@ -170,8 +170,8 @@ rule download_annotsv_annotations:
         """
         (
             mkdir -p {params.dir}
-            wget -nv -c {params.url}/{params.tar} -O {params.dir}/{params.tar}
-            tar -xzf {params.dir}/{params.tar} -C {params.dir}
+            scripts/fetch_parallel.sh {params.url}/{params.tar} {params.dir}/{params.tar} 32
+            pigz -dc {params.dir}/{params.tar} | tar -x -C {params.dir}
             rm {params.dir}/{params.tar}
         ) >{log} 2>&1
         """
