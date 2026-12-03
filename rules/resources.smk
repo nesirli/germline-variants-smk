@@ -60,11 +60,19 @@ rule download_ena_fastq:
         run=r"[EDS]RR\d+",
         read="[12]",
     params:
-        url=lambda wildcards: ena_fastq_url(wildcards.run, wildcards.read),
+        urls=lambda wildcards: ena_fastq_urls(wildcards.run, wildcards.read),
     shell:
         """
         (
-            wget -nv -c {params.url} -O {output}.part
+            ok=""
+            for url in {params.urls}; do
+                echo "trying $url"
+                if wget -nv -c --tries=5 --waitretry=30 --timeout=60 "$url" -O {output}.part; then
+                    ok=1
+                    break
+                fi
+            done
+            [ -n "$ok" ] || {{ echo "all ENA mirrors failed" >&2; exit 1; }}
             gzip -t {output}.part
             mv {output}.part {output}
         ) >{log} 2>&1
@@ -91,7 +99,7 @@ rule download_giab_fastq:
             grep -v -e '^#' -e '^r1' {input.manifest} | cut -f $column >{params.parts}/R{wildcards.read}.urls
             while read -r url; do
                 part={params.parts}/$(basename $url)
-                [ -s $part.done ] || {{ wget -nv -c $url -O $part && touch $part.done; }}
+                [ -s $part.done ] || {{ wget -nv -c --tries=5 --waitretry=30 --timeout=60 $url -O $part && touch $part.done; }}
             done <{params.parts}/R{wildcards.read}.urls
             : >{output}.part
             while read -r url; do

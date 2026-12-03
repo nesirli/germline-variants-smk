@@ -25,13 +25,17 @@ def prioritised_tsvs(wildcards):
     ]
 
 
-def ena_fastq_url(run, read):
-    """ENA FTP-over-HTTPS URL for one mate of a paired-end run (e.g. ERR1726428, 1)."""
+def ena_fastq_urls(run, read):
+    """ENA URLs for one mate of a paired-end run (e.g. ERR1726428, 1): HTTPS, HTTP, FTP.
+
+    Some networks are refused on one protocol but not another, so the download tries each.
+    """
     digits = run[3:]
     subdir = "/" + digits[6:].zfill(3) if len(digits) > 6 else ""
-    return "https://ftp.sra.ebi.ac.uk/vol1/fastq/{}{}/{}/{}_{}.fastq.gz".format(
+    path = "ftp.sra.ebi.ac.uk/vol1/fastq/{}{}/{}/{}_{}.fastq.gz".format(
         run[:6], subdir, run, run, read
     )
+    return " ".join(scheme + path for scheme in ("https://", "http://", "ftp://"))
 
 
 def make_shards(contigs, size):
