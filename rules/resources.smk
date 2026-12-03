@@ -50,31 +50,31 @@ rule download_resources:
         """
 
 
-rule download_ena_fastq:
-    """Download one mate of a paired-end run from ENA (resumable)."""
+rule download_sra_fastq:
+    """Download a paired-end run from the NCBI SRA open-data mirror and convert it to FASTQ."""
     output:
-        "data/ena/{run}_{read}.fastq.gz",
+        r1="data/sra/{run}_1.fastq.gz",
+        r2="data/sra/{run}_2.fastq.gz",
     log:
-        RESULTS + "/logs/resources/download_{run}_{read}.log",
+        RESULTS + "/logs/resources/download_{run}.log",
     wildcard_constraints:
         run=r"[EDS]RR\d+",
-        read="[12]",
+    threads: nthreads("download", 16)
     params:
-        urls=lambda wildcards: ena_fastq_urls(wildcards.run, wildcards.read),
+        url="https://sra-pub-run-odp.s3.amazonaws.com/sra/{run}/{run}",
+        tmp="data/sra/{run}.tmp",
     shell:
         """
         (
-            ok=""
-            for url in {params.urls}; do
-                echo "trying $url"
-                if wget -nv -c --tries=5 --waitretry=30 --timeout=60 "$url" -O {output}.part; then
-                    ok=1
-                    break
-                fi
-            done
-            [ -n "$ok" ] || {{ echo "all ENA mirrors failed" >&2; exit 1; }}
-            gzip -t {output}.part
-            mv {output}.part {output}
+            mkdir -p {params.tmp}
+            scripts/fetch_parallel.sh {params.url} {params.tmp}/{wildcards.run}.sra 16
+            fasterq-dump --split-files --threads {threads} \
+                --temp {params.tmp} --outdir {params.tmp} {params.tmp}/{wildcards.run}.sra
+            rm {params.tmp}/{wildcards.run}.sra
+            pigz -p {threads} {params.tmp}/{wildcards.run}_1.fastq {params.tmp}/{wildcards.run}_2.fastq
+            mv {params.tmp}/{wildcards.run}_1.fastq.gz {output.r1}
+            mv {params.tmp}/{wildcards.run}_2.fastq.gz {output.r2}
+            rm -rf {params.tmp}
         ) >{log} 2>&1
         """
 

@@ -41,7 +41,7 @@ The downloads are about 300 GB in total. CNVnator, Manta, hap.py and Truvari onl
 | :-- | :-- | :-- |
 | `ci` | Tiny HG002 FASTQs in `data/ci`, chr20 only | QC, alignment, SNV/indel calling |
 | `giab` | GIAB HG002 NIST HiSeq 2×148 bp, ~30x | Everything, plus hap.py and Truvari |
-| `patient` | PGP-UK `uk33D02F` (ENA `ERR1726428`), ~37x | Everything, plus IGV snapshots and HTML report |
+| `patient` | PGP-UK `uk33D02F` (SRA `ERR1726428`), ~37x | Everything, plus IGV snapshots and HTML report |
 
 Each profile loads `config/config.yaml` and then its own override, `config/<profile>.yaml`. The `steps:` block in the config switches parts of the pipeline on and off.
 

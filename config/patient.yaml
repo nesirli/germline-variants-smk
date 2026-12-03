@@ -1,4 +1,4 @@
-# Patient profile: a PGP-UK open-consent personal genome, downloaded from ENA.
+# Patient profile: a PGP-UK open-consent personal genome, downloaded from the NCBI SRA mirror.
 samplesheet: config/samples.patient.tsv
 results_dir: results/patient
 

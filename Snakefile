@@ -25,7 +25,7 @@ rule all:
 
 
 rule resources:
-    """Download every reference resource and the ENA FASTQs in the samplesheet."""
+    """Download every reference resource and the SRA FASTQs in the samplesheet."""
     input:
         resource_files(),
 
