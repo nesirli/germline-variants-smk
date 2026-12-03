@@ -97,19 +97,19 @@ rule download_giab_fastq:
             mkdir -p {params.parts}
             column=$(( {wildcards.read} ))
             grep -v -e '^#' -e '^r1' {input.manifest} | cut -f $column >{params.parts}/R{wildcards.read}.urls
+            n=0
             while read -r url; do
-                part={params.parts}/$(basename $url)
-                [ -s $part.done ] || {{ wget -nv -c --tries=5 --waitretry=30 --timeout=60 $url -O $part && touch $part.done; }}
+                n=$((n + 1))
+                part={params.parts}/R{wildcards.read}_$(printf %04d $n).fastq.gz
+                [ -e $part.done ] || {{
+                    wget -nv --tries=5 --waitretry=30 --timeout=60 "$url" -O $part
+                    gzip -t $part
+                    touch $part.done
+                }}
             done <{params.parts}/R{wildcards.read}.urls
-            : >{output}.part
-            while read -r url; do
-                cat {params.parts}/$(basename $url) >>{output}.part
-            done <{params.parts}/R{wildcards.read}.urls
-            gzip -t {output}.part
+            cat {params.parts}/R{wildcards.read}_*.fastq.gz >{output}.part
             mv {output}.part {output}
-            while read -r url; do
-                rm -f {params.parts}/$(basename $url) {params.parts}/$(basename $url).done
-            done <{params.parts}/R{wildcards.read}.urls
+            rm -f {params.parts}/R{wildcards.read}_*
         ) >{log} 2>&1
         """
 
