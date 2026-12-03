@@ -50,6 +50,27 @@ rule download_resources:
         """
 
 
+rule download_ena_fastq:
+    """Download one mate of a paired-end run from ENA (resumable)."""
+    output:
+        "data/ena/{run}_{read}.fastq.gz",
+    log:
+        RESULTS + "/logs/resources/download_{run}_{read}.log",
+    wildcard_constraints:
+        run=r"[EDS]RR\d+",
+        read="[12]",
+    params:
+        url=lambda wildcards: ena_fastq_url(wildcards.run, wildcards.read),
+    shell:
+        """
+        (
+            wget -nv -c {params.url} -O {output}.part
+            gzip -t {output}.part
+            mv {output}.part {output}
+        ) >{log} 2>&1
+        """
+
+
 rule build_bwa_index:
     """Build the BWA index from the reference FASTA."""
     input:

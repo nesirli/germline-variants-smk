@@ -25,6 +25,15 @@ def prioritised_tsvs(wildcards):
     ]
 
 
+def ena_fastq_url(run, read):
+    """ENA FTP-over-HTTPS URL for one mate of a paired-end run (e.g. ERR1726428, 1)."""
+    digits = run[3:]
+    subdir = "/" + digits[6:].zfill(3) if len(digits) > 6 else ""
+    return "https://ftp.sra.ebi.ac.uk/vol1/fastq/{}{}/{}/{}_{}.fastq.gz".format(
+        run[:6], subdir, run, run, read
+    )
+
+
 def core_outputs():
     """QC, alignment, SNV/indel calls and MultiQC for every sample."""
     out = expand(
