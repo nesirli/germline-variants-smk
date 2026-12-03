@@ -11,14 +11,87 @@ def nthreads(key, default=1):
     return THREADS.get(key, default)
 
 
+def prioritised_kinds():
+    """Prioritised variant classes: SNV/indels always, CNVs and SVs when they are called."""
+    return ["snv_indels", "cnvs", "svs"] if WGS_SV else ["snv_indels"]
+
+
 def prioritised_tsvs(wildcards):
-    """Prioritised SNV/indel TSV, plus CNV and SV TSVs in WGS mode."""
-    kinds = ["snv_indels", "cnvs", "svs"] if MODE == "wgs" else ["snv_indels"]
+    """Prioritised TSVs for one sample."""
     return [
         RESULTS
         + "/prioritise/{s}/{s}_prioritised_{k}.tsv".format(s=wildcards.sample, k=k)
-        for k in kinds
+        for k in prioritised_kinds()
     ]
+
+
+def core_outputs():
+    """QC, alignment, SNV/indel calls and MultiQC for every sample."""
+    out = expand(
+        RESULTS + "/qc/{sample}/{sample}_{read}_fastqc.html",
+        sample=SAMPLES,
+        read=["R1", "R2"],
+    )
+    out += expand(
+        RESULTS + "/align/{sample}/{sample}_{suffix}",
+        sample=SAMPLES,
+        suffix=[
+            "recalibrated.bam",
+            "recalibrated.bam.bai",
+            "alignment_summary.txt",
+            "insert_size_metrics.txt",
+            "insert_size_histogram.pdf",
+        ],
+    )
+    out += expand(RESULTS + "/var/{sample}/{sample}_hc_final.vcf.gz", sample=SAMPLES)
+    out.append(RESULTS + "/qc/multiqc/multiqc_report.html")
+    return out
+
+
+def cnv_sv_outputs():
+    if not WGS_SV:
+        return []
+    return expand(
+        RESULTS + "/{kind}/{sample}/{sample}_{kind}.vcf.gz",
+        sample=SAMPLES,
+        kind=["cnv", "sv"],
+    )
+
+
+def prioritised_outputs():
+    return expand(
+        RESULTS + "/prioritise/{sample}/{sample}_prioritised_{kind}.tsv",
+        sample=SAMPLES,
+        kind=prioritised_kinds(),
+    )
+
+
+def benchmark_outputs():
+    out = expand(
+        RESULTS + "/benchmark/{sample}/{sample}_happy.summary.csv",
+        sample=GIAB_SAMPLES,
+    )
+    if WGS_SV:
+        out += expand(
+            RESULTS + "/benchmark/{sample}/truvari/summary.json", sample=GIAB_SAMPLES
+        )
+    return out
+
+
+def report_outputs():
+    return expand(RESULTS + "/report/{sample}/{sample}_report.html", sample=SAMPLES)
+
+
+def all_outputs():
+    """Everything rule `all` builds, switched by the `steps` config."""
+    out = core_outputs() + cnv_sv_outputs()
+    if STEPS["annotate"]:
+        out += prioritised_outputs()
+    if STEPS["benchmark"]:
+        out += benchmark_outputs()
+    if STEPS["report"]:
+        out += report_outputs()
+    return out
 
 
 def read_sample_sheet(path):
@@ -56,6 +129,8 @@ ANNOTSV = config["annotsv"]
 ANNOTSV_DONE = "{}/{}.done".format(ANNOTSV["annotations_dir"], ANNOTSV["version"])
 GIAB = config["giab"]
 GIAB_PREFIX = "{}/HG002_GRCh38_{}".format(GIAB["dir"], GIAB["version"])
+STEPS = config["steps"]
+WGS_SV = MODE == "wgs" and STEPS["cnv_sv"]
 PRIO = config["prioritisation"]
 REPORT = config["report"]
 GENE_LISTS = {
@@ -66,6 +141,8 @@ GENE_LISTS = {
 
 if MODE not in ("wgs", "exome", "panel"):
     raise ValueError("Unknown mode: {}".format(MODE))
+if STEPS["report"] and not STEPS["annotate"]:
+    raise ValueError("steps.report needs steps.annotate")
 if MODE != "wgs" and not TARGETS:
     raise ValueError("Mode {} needs a targets BED".format(MODE))
 

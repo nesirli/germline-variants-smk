@@ -17,6 +17,13 @@ known_sites:
   - resources/gatk/Homo_sapiens_assembly38.dbsnp138.vcf.gz
   - resources/gatk/Mills_and_1000G_gold_standard.indels.hg38.vcf.gz
 
+# Which parts of the pipeline rule `all` builds. Profiles override these.
+steps:
+  cnv_sv: true       # CNVnator + Manta (WGS only)
+  annotate: true     # VEP + AnnotSV + prioritisation
+  benchmark: false   # hap.py + Truvari, GIAB samples only
+  report: false      # IGV snapshots + HTML report (needs annotate)
+
 # Genotype-level hard filters.
 min_dp: 10
 min_gq: 10

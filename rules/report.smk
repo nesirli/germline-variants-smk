@@ -130,7 +130,7 @@ rule sample_report:
         ),
         truvari=lambda w: (
             RESULTS + "/benchmark/{s}/truvari/summary.json".format(s=w.sample)
-            if w.sample in GIAB_SAMPLES and MODE == "wgs"
+            if w.sample in GIAB_SAMPLES and WGS_SV
             else []
         ),
         template="scripts/templates/sample_report.html.j2",
