@@ -27,6 +27,7 @@ cyvcf2      = ">=0.31.1"
 jinja2      = ">=3.1.4"
 wget        = ">=1.21"
 r-base = ">=4.3"
+bwa-mem2 = ">=2.2"
 
 # ------------------------------------------------------------------------------
 # Feature: Legacy Python 2.7 tools (Manta SV caller & Illumina hap.py; linux-64 only)

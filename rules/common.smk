@@ -36,11 +36,7 @@ def ena_fastq_url(run, read):
 
 def core_outputs():
     """QC, alignment, SNV/indel calls and MultiQC for every sample."""
-    out = expand(
-        RESULTS + "/qc/{sample}/{sample}_{read}_fastqc.html",
-        sample=SAMPLES,
-        read=["R1", "R2"],
-    )
+    out = expand(RESULTS + "/qc/{sample}/{sample}.fastp.html", sample=SAMPLES)
     out += expand(
         RESULTS + "/align/{sample}/{sample}_{suffix}",
         sample=SAMPLES,
@@ -106,7 +102,7 @@ def all_outputs():
 def resource_files():
     """Every reference resource the full pipeline needs, plus downloadable FASTQs in the samplesheet."""
     out = [REF, FAI, DICT, DBSNP, DBSNP + ".tbi", MILLS, MILLS + ".tbi"]
-    out += [REF + ext for ext in (".amb", ".ann", ".bwt", ".pac", ".sa")]
+    out += BWA_INDEX
     out += [VEP_CACHE_DONE, ANNOTSV_DONE]
     out += [
         GIAB_PREFIX + suffix
@@ -158,6 +154,7 @@ MIN_GQ = config["min_gq"]
 INTERVALS = "" if MODE == "wgs" else "-L {} -ip 100".format(TARGETS)
 CNV = config["cnv"]
 CNV_CHROMS = ["chr{}".format(c) for c in list(range(1, 23)) + ["X", "Y"]]
+BWA_INDEX = [REF + ext for ext in (".0123", ".amb", ".ann", ".bwt.2bit.64", ".pac")]
 VEP = config["vep"]
 VEP_CACHE_DONE = "{}/{}_GRCh38.done".format(VEP["cache_dir"], VEP["version"])
 ANNOTSV = config["annotsv"]

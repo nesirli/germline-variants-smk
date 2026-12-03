@@ -975,6 +975,7 @@ environments:
       - conda: https://conda.anaconda.org/bioconda/linux-64/bcftools-1.24-h487d631_1.conda
       - conda: https://conda.anaconda.org/bioconda/linux-64/bedtools-2.31.1-h13024bc_3.tar.bz2
       - conda: https://conda.anaconda.org/bioconda/linux-64/bwa-0.7.19-h577a1d6_1.tar.bz2
+      - conda: https://conda.anaconda.org/bioconda/linux-64/bwa-mem2-2.3-he70b90d_0.tar.bz2
       - conda: https://conda.anaconda.org/bioconda/linux-64/cyvcf2-0.34.0-py312hacc1891_0.conda
       - conda: https://conda.anaconda.org/bioconda/linux-64/fastp-1.4.0-h43da1c4_0.conda
       - conda: https://conda.anaconda.org/bioconda/linux-64/htslib-1.24-ha79157c_0.conda
@@ -1062,6 +1063,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libsqlite-3.54.1-h13e7031_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libssh2-1.11.1-h6154650_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_7.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-ng-16.2.0-hdf11a46_7.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libtiff-4.7.2-hcc2c06a_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libunistring-0.9.10-h7f98852_0.tar.bz2
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libuuid-2.42.4-hcfc3c73_1.conda
@@ -1231,6 +1233,7 @@ environments:
       - conda: https://conda.anaconda.org/bioconda/osx-arm64/bcftools-1.24-hf623529_0.conda
       - conda: https://conda.anaconda.org/bioconda/osx-arm64/bedtools-2.31.1-he85ad4a_3.tar.bz2
       - conda: https://conda.anaconda.org/bioconda/osx-arm64/bwa-0.7.19-hba9b596_1.tar.bz2
+      - conda: https://conda.anaconda.org/bioconda/osx-arm64/bwa-mem2-2.3-hda5e58c_0.tar.bz2
       - conda: https://conda.anaconda.org/bioconda/osx-arm64/cyvcf2-0.34.0-py312h1dcfe65_0.conda
       - conda: https://conda.anaconda.org/bioconda/osx-arm64/fastp-1.4.0-ha1d0559_0.conda
       - conda: https://conda.anaconda.org/bioconda/osx-arm64/htslib-1.23.1-h44a9eb5_0.conda
@@ -1763,6 +1766,22 @@ packages:
     - bwa >=0.7.19,<0.8.0a0
   size: 654258
   timestamp: 1747108676418
+- conda: https://conda.anaconda.org/bioconda/linux-64/bwa-mem2-2.3-he70b90d_0.tar.bz2
+  sha256: 7ccf117aa586d663e12181e60f0cf60215fb162515e0b6e98517f5e108613d41
+  md5: c343a08cd26491362cc2f388e763698a
+  depends:
+  - libgcc
+  - libgcc-ng >=12
+  - libstdcxx
+  - libstdcxx-ng >=12
+  - libzlib >=1.3.1,<2.0a0
+  license: MIT
+  license_family: MIT
+  run_exports:
+    weak:
+    - bwa-mem2 >=2.3,<3.0a0
+  size: 3139099
+  timestamp: 1751493038078
 - conda: https://conda.anaconda.org/bioconda/linux-64/bx-python-0.8.9-py27h54ae540_2.tar.bz2
   sha256: 33f986f5f95e0b2efa77ba6dece18c96465d8cd4562439e3ca9445c73567afa6
   md5: 4769ec5c6b0a963b71497d3c0d4e5ce1
@@ -4053,6 +4072,19 @@ packages:
     - bwa >=0.7.19,<0.8.0a0
   size: 222696
   timestamp: 1747108594670
+- conda: https://conda.anaconda.org/bioconda/osx-arm64/bwa-mem2-2.3-hda5e58c_0.tar.bz2
+  sha256: 4e9c4b7aa2398da0a17bb5a34c167dd2c91d5a0522116076c40a1bd163406ba9
+  md5: 65293d8f9d11b74eb8bd057bea2a9512
+  depends:
+  - libcxx >=18
+  - libzlib >=1.3.1,<2.0a0
+  license: MIT
+  license_family: MIT
+  run_exports:
+    weak:
+    - bwa-mem2 >=2.3,<3.0a0
+  size: 161852
+  timestamp: 1751494176422
 - conda: https://conda.anaconda.org/bioconda/osx-arm64/clustalo-1.2.4-haef7865_10.conda
   sha256: a7d51a72432477bcf4694bda298ffdc578d00849e21b0395703fa3bbef994cc8
   md5: 43e0d49fbeacfe1432a0a60c7bf4fb79

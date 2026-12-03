@@ -29,18 +29,9 @@ rule coverage:
 
 
 rule multiqc:
-    """Collect FastQC, Trim Galore, GATK metrics and mosdepth into one MultiQC report."""
+    """Collect fastp, duplicate, GATK and mosdepth metrics into one MultiQC report."""
     input:
-        expand(
-            RESULTS + "/qc/{sample}/{sample}_{read}_fastqc.zip",
-            sample=SAMPLES,
-            read=["R1", "R2"],
-        ),
-        expand(
-            RESULTS + "/trim/{sample}/{sample}_{read}.fastq.gz_trimming_report.json",
-            sample=SAMPLES,
-            read=["R1", "R2"],
-        ),
+        expand(RESULTS + "/qc/{sample}/{sample}.fastp.json", sample=SAMPLES),
         expand(
             RESULTS + "/align/{sample}/{sample}_duplicate_metrics.txt", sample=SAMPLES
         ),

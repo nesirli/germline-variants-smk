@@ -1,115 +1,43 @@
-rule raw_fastqc:
-    """Run FastQC on the raw paired-end reads."""
-    input:
-        r1=lambda wildcards: fastq(wildcards, "r1"),
-        r2=lambda wildcards: fastq(wildcards, "r2"),
-    output:
-        html1=RESULTS + "/qc/{sample}/{sample}_R1_fastqc.html",
-        html2=RESULTS + "/qc/{sample}/{sample}_R2_fastqc.html",
-        zip1=RESULTS + "/qc/{sample}/{sample}_R1_fastqc.zip",
-        zip2=RESULTS + "/qc/{sample}/{sample}_R2_fastqc.zip",
-    log:
-        RESULTS + "/logs/qc/{sample}/fastqc_raw.log",
-    threads: nthreads("fastqc", 2)
-    params:
-        outdir=RESULTS + "/qc/{sample}",
-    shell:
-        """
-        (
-            fastqc \
-                --threads {threads} \
-                --outdir {params.outdir} \
-                {input.r1} {input.r2}
-        ) >{log} 2>&1
-        """
-
-
-rule trim_reads:
-    """Trim adapters and low-quality bases with Trim Galore."""
-    input:
-        r1=lambda wildcards: fastq(wildcards, "r1"),
-        r2=lambda wildcards: fastq(wildcards, "r2"),
-    output:
-        t1=RESULTS + "/trim/{sample}/{sample}_R1_val_1.fq.gz",
-        t2=RESULTS + "/trim/{sample}/{sample}_R2_val_2.fq.gz",
-        report1=RESULTS + "/trim/{sample}/{sample}_R1.fastq.gz_trimming_report.txt",
-        report2=RESULTS + "/trim/{sample}/{sample}_R2.fastq.gz_trimming_report.txt",
-        json1=RESULTS + "/trim/{sample}/{sample}_R1.fastq.gz_trimming_report.json",
-        json2=RESULTS + "/trim/{sample}/{sample}_R2.fastq.gz_trimming_report.json",
-    log:
-        RESULTS + "/logs/trim/{sample}/trim.log",
-    threads: nthreads("trim_galore", 2)
-    params:
-        outdir=RESULTS + "/trim/{sample}",
-    shell:
-        """
-        (
-            mkdir -p {params.outdir}
-            trim_galore \
-                --paired \
-                --quality 20 \
-                --length 50 \
-                --fastqc \
-                --cores {threads} \
-                --output_dir {params.outdir} \
-                {input.r1} {input.r2}
-        ) >{log} 2>&1
-        """
-
-
 rule align_reads:
-    """Align trimmed reads with BWA-MEM and coordinate-sort the BAM."""
+    """Trim with fastp, align with bwa-mem2 and mark duplicates in one stream."""
     input:
-        t1=RESULTS + "/trim/{sample}/{sample}_R1_val_1.fq.gz",
-        t2=RESULTS + "/trim/{sample}/{sample}_R2_val_2.fq.gz",
+        r1=lambda wildcards: fastq(wildcards, "r1"),
+        r2=lambda wildcards: fastq(wildcards, "r2"),
         ref=REF,
         fai=FAI,
-        index=[REF + ext for ext in (".amb", ".ann", ".bwt", ".pac", ".sa")],
-    output:
-        bam=RESULTS + "/align/{sample}/{sample}.bam",
-        bai=RESULTS + "/align/{sample}/{sample}.bam.bai",
-    log:
-        RESULTS + "/logs/align/{sample}/align.log",
-    threads: nthreads("bwa", 2)
-    params:
-        rg=lambda wildcards: (
-            "@RG\\tID:{sample}\\tSM:{sample}\\tPL:ILLUMINA\\tLB:{sample}_lib"
-        ).format(sample=wildcards.sample),
-        outdir=RESULTS + "/align/{sample}",
-    shell:
-        """
-        (
-            mkdir -p {params.outdir}
-            bwa mem -t {threads} -R '{params.rg}' {input.ref} {input.t1} {input.t2} \
-                | samtools sort -@ {threads} -o {output.bam} -
-            samtools index {output.bam}
-        ) >{log} 2>&1
-        """
-
-
-rule mark_duplicates:
-    """Mark PCR/optical duplicates with GATK MarkDuplicates."""
-    input:
-        bam=RESULTS + "/align/{sample}/{sample}.bam",
-        bai=RESULTS + "/align/{sample}/{sample}.bam.bai",
+        index=BWA_INDEX,
     output:
         bam=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam",
         bai=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam.bai",
         metrics=RESULTS + "/align/{sample}/{sample}_duplicate_metrics.txt",
+        json=RESULTS + "/qc/{sample}/{sample}.fastp.json",
+        html=RESULTS + "/qc/{sample}/{sample}.fastp.html",
     log:
-        RESULTS + "/logs/align/{sample}_mark_duplicates.log",
-    threads: nthreads("gatk", 4)
+        RESULTS + "/logs/align/{sample}/align.log",
+    threads: nthreads("bwa", 8)
     params:
-        java_opts=JAVA_OPTS,
+        rg=lambda wildcards: (
+            "@RG\\tID:{sample}\\tSM:{sample}\\tPL:ILLUMINA\\tLB:{sample}_lib"
+        ).format(sample=wildcards.sample),
+        helper_threads=lambda wildcards, threads: max(1, threads // 4),
+        tmp=RESULTS + "/align/{sample}/sort_tmp",
     shell:
         """
         (
-            gatk --java-options '{params.java_opts}' MarkDuplicates \
-                -I {input.bam} \
-                -O {output.bam} \
-                -M {output.metrics} \
-                --CREATE_INDEX false
-            samtools index {output.bam}
+            rm -rf {params.tmp}
+            mkdir -p {params.tmp}
+            fastp \
+                -i {input.r1} -I {input.r2} \
+                --stdout \
+                --thread {params.helper_threads} \
+                --json {output.json} --html {output.html} \
+                --report_title {wildcards.sample} \
+                | bwa-mem2 mem -p -t {threads} -R '{params.rg}' {input.ref} - \
+                | samtools fixmate -m -u -@ {params.helper_threads} - - \
+                | samtools sort -u -@ {params.helper_threads} -m 2G -T {params.tmp}/part - \
+                | samtools markdup -@ {params.helper_threads} -f {output.metrics} - {output.bam}
+            samtools index -@ {threads} {output.bam}
+            rm -rf {params.tmp}
         ) >{log} 2>&1
         """
 

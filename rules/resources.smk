@@ -107,22 +107,18 @@ rule download_giab_fastq:
 
 
 rule build_bwa_index:
-    """Build the BWA index from the reference FASTA."""
+    """Build the bwa-mem2 index from the reference FASTA (~1.5 h and ~64 GB RAM for GRCh38)."""
     input:
         fasta=REF,
         fai=FAI,
     output:
-        amb=REF + ".amb",
-        ann=REF + ".ann",
-        bwt=REF + ".bwt",
-        pac=REF + ".pac",
-        sa=REF + ".sa",
+        BWA_INDEX,
     log:
         RESULTS + "/logs/reference/build_bwa_index.log",
     shell:
         """
         (
-            bwa index {input.fasta}
+            bwa-mem2 index {input.fasta}
         ) >{log} 2>&1
         """
 
