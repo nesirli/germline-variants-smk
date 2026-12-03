@@ -24,6 +24,12 @@ rule all:
         all_outputs(),
 
 
+rule resources:
+    """Download every reference resource and the ENA FASTQs in the samplesheet."""
+    input:
+        resource_files(),
+
+
 rule cnv_sv:
     input:
         cnv_sv_outputs(),

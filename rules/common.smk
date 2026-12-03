@@ -103,6 +103,31 @@ def all_outputs():
     return out
 
 
+def resource_files():
+    """Every reference resource the full pipeline needs, plus downloadable FASTQs in the samplesheet."""
+    out = [REF, FAI, DICT, DBSNP, DBSNP + ".tbi", MILLS, MILLS + ".tbi"]
+    out += [REF + ext for ext in (".amb", ".ann", ".bwt", ".pac", ".sa")]
+    out += [VEP_CACHE_DONE, ANNOTSV_DONE]
+    out += [
+        GIAB_PREFIX + suffix
+        for suffix in (
+            "_smvar.vcf.gz",
+            "_smvar.vcf.gz.tbi",
+            "_smvar.benchmark.bed",
+            "_stvar.vcf.gz",
+            "_stvar.vcf.gz.tbi",
+            "_stvar.benchmark.bed",
+        )
+    ]
+    out += [
+        row[read]
+        for row in SAMPLE_ROWS.values()
+        for read in ("r1", "r2")
+        if row[read].startswith(("data/ena/", "data/giab/"))
+    ]
+    return out
+
+
 def read_sample_sheet(path):
     """Read a tab-separated sample sheet, ignoring # comment lines."""
     with open(path, newline="") as handle:
