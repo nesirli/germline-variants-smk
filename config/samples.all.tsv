@@ -1,0 +1,4 @@
+sample	r1	r2
+# Every sample, so one `resources` run downloads all inputs at once.
+HG002	data/giab/HG002_R1.fastq.gz	data/giab/HG002_R2.fastq.gz
+uk33D02F	data/ena/ERR1726428_1.fastq.gz	data/ena/ERR1726428_2.fastq.gz

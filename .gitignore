@@ -21,3 +21,6 @@ __pycache__/
 
 # SLURM job logs
 slurm-*.out
+
+# Run logs
+run_all.log
