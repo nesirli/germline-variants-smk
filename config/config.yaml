@@ -59,6 +59,12 @@ prioritisation:
   max_af: 0.01
   min_acmg_class: 4
 
+# Per-sample report and IGV snapshots
+report:
+  max_snapshots: 20     # top N prioritised variants to screenshot
+  flank: 50             # bp of padding around SNVs/indels
+  min_depth: 20         # the "% bases >= Nx" coverage metric
+
 # Threads per tool
 threads:
   fastqc: 2

@@ -41,6 +41,10 @@ rule all:
         expand(RESULTS + "/var/{sample}/{sample}_hc_final.vcf.gz", sample=SAMPLES),
         expand(RESULTS + "/annot/{sample}/{sample}_vep.vcf.gz", sample=SAMPLES),
         RESULTS + "/qc/multiqc/multiqc_report.html",
+        expand(
+            RESULTS + "/prioritise/{sample}/{sample}_prioritised_snv_indels.tsv",
+            sample=SAMPLES,
+        ),
 
 
 if MODE == "wgs":
@@ -71,3 +75,17 @@ rule benchmark:
         )
         if MODE == "wgs"
         else [],
+
+
+rule prioritise:
+    input:
+        expand(
+            RESULTS + "/prioritise/{sample}/{sample}_prioritised_{kind}.tsv",
+            sample=SAMPLES,
+            kind=["snv_indels", "cnvs", "svs"] if MODE == "wgs" else ["snv_indels"],
+        ),
+
+
+rule report:
+    input:
+        expand(RESULTS + "/report/{sample}/{sample}_report.html", sample=SAMPLES),

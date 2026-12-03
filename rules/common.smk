@@ -11,6 +11,16 @@ def nthreads(key, default=1):
     return THREADS.get(key, default)
 
 
+def prioritised_tsvs(wildcards):
+    """Prioritised SNV/indel TSV, plus CNV and SV TSVs in WGS mode."""
+    kinds = ["snv_indels", "cnvs", "svs"] if MODE == "wgs" else ["snv_indels"]
+    return [
+        RESULTS
+        + "/prioritise/{s}/{s}_prioritised_{k}.tsv".format(s=wildcards.sample, k=k)
+        for k in kinds
+    ]
+
+
 def read_sample_sheet(path):
     """Read a tab-separated sample sheet, ignoring # comment lines."""
     with open(path, newline="") as handle:
@@ -47,6 +57,7 @@ ANNOTSV_DONE = "{}/{}.done".format(ANNOTSV["annotations_dir"], ANNOTSV["version"
 GIAB = config["giab"]
 GIAB_PREFIX = "{}/HG002_GRCh38_{}".format(GIAB["dir"], GIAB["version"])
 PRIO = config["prioritisation"]
+REPORT = config["report"]
 GENE_LISTS = {
     name: PRIO[name]
     for name in ("mendelian_genes", "acmg_sf_genes", "constrained_genes")
