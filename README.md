@@ -3,11 +3,11 @@
 Single-sample germline WGS pipeline built with Snakemake and Pixi. It calls SNVs/indels, CNVs and SVs, annotates and prioritises them, and benchmarks the calls against GIAB HG002.
 
 ```text
-FASTQ ─► FastQC ─► Trim Galore ─► BWA-MEM ─► MarkDuplicates ─► BQSR ─► mosdepth + MultiQC
-                                                                  │
-                    ┌─────────────────────────────────────────────┼──────────────┐
-                    ▼                                             ▼              ▼
-         GATK HaplotypeCaller                                 CNVnator         Manta
+FASTQ ─► fastp | bwa-mem2 | samtools markdup  (one stream) ─► mosdepth + MultiQC
+                                  │
+                    ┌─────────────┼──────────────────────────────┬──────────────┐
+                    ▼                                            ▼              ▼
+   BQSR + HaplotypeCaller in 20 Mb chunks                 CNVnator per chr    Manta
                     │                                             └──────┬───────┘
                     ▼                                                    ▼
                Ensembl VEP                                            AnnotSV
@@ -29,7 +29,9 @@ pixi run giab        # HG002 ~30x with benchmarking
 pixi run patient     # PGP-UK personal genome with report
 ```
 
-On a SLURM cluster, submit the whole run as one job: `sbatch run_pipeline.slurm giab` (or `patient`, `ci`). Set the partition and account at the top of the script first.
+On a SLURM cluster, submit it as one job: `sbatch run_pipeline.slurm all` (or `giab`, `patient`, `ci`). Set the partition and account at the top of the script first.
+
+To run everything in one go on any machine, use `./run_all.sh`: it downloads all inputs, then runs GIAB and patient back to back. Threads and memory adapt to the machine or the SLURM allocation.
 
 The downloads are about 300 GB in total. CNVnator, Manta, hap.py and Truvari only install on linux-64.
 
