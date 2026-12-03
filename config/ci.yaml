@@ -1,0 +1,28 @@
+# CI profile: tiny HG002 FASTQs against chr20 only.
+# The reference and known sites are streamed from the Broad bucket for this one contig,
+# so CI never downloads the 3 GB genome. VEP/AnnotSV caches are too large for CI runners,
+# so annotation and everything after it is off.
+samplesheet: config/samples.ci.tsv
+results_dir: results/ci
+
+reference_region: chr20
+reference: resources/ci/chr20.fasta
+dict: resources/ci/chr20.dict
+dbsnp: resources/ci/dbsnp138.chr20.vcf.gz
+mills: resources/ci/mills.chr20.vcf.gz
+known_sites:
+  - resources/ci/dbsnp138.chr20.vcf.gz
+  - resources/ci/mills.chr20.vcf.gz
+
+java_opts: "-Xmx4g"
+
+# The CI reads are ~0.2x over chr20, so relax genotype filters to let calls through
+# and exercise every step. Never use these values on real data.
+min_dp: 1
+min_gq: 1
+
+steps:
+  cnv_sv: false
+  annotate: false
+  benchmark: false
+  report: false

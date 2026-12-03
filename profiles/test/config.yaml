@@ -1,4 +1,0 @@
-cores: 6
-config:
-  - samplesheet=config/samples.test.tsv
-  - results_dir=results/test

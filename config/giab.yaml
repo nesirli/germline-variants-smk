@@ -1,0 +1,9 @@
+# GIAB profile: full 30x HG002 WGS, benchmarked against the GIAB truth sets.
+samplesheet: config/samples.giab.tsv
+results_dir: results/giab
+
+steps:
+  cnv_sv: true
+  annotate: true
+  benchmark: true
+  report: true

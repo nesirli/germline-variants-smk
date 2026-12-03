@@ -1,0 +1,6 @@
+cores: 4
+configfile:
+  - config/config.yaml
+  - config/ci.yaml
+printshellcmds: true
+show-failed-logs: true

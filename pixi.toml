@@ -93,8 +93,10 @@ igv        = { features = ["igv"], no-default-feature = true }
 # Task shortcuts
 # ------------------------------------------------------------------------------
 [tasks]
-dry  = "snakemake --configfile config/config.yaml --cores 8 -n"
-test = "snakemake --profile profiles/test --cores 6"
-full = "snakemake --profile profiles/full --cores 12"
-dag  = "snakemake --configfile config/config.yaml --dag | dot -Tpng > docs/pipeline_dag.png"
-lint = "snakemake --lint"
+dry       = "snakemake --profile profiles/ci -n"
+ci        = "snakemake --profile profiles/ci"
+giab      = "snakemake --profile profiles/giab --cores all"
+patient   = "snakemake --profile profiles/patient --cores all"
+resources = "snakemake --profile profiles/giab --cores all resources && snakemake --profile profiles/patient --cores all resources"
+dag       = "snakemake --profile profiles/ci --dag | dot -Tpng > docs/pipeline_dag.png"
+lint      = "snakemake --lint"

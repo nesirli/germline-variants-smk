@@ -1,0 +1,6 @@
+cores: 8
+configfile:
+  - config/config.yaml
+  - config/giab.yaml
+rerun-incomplete: true
+keep-going: true

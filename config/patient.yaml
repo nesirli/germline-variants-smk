@@ -1,0 +1,9 @@
+# Patient profile: a PGP-UK open-consent personal genome, downloaded from ENA.
+samplesheet: config/samples.patient.tsv
+results_dir: results/patient
+
+steps:
+  cnv_sv: true
+  annotate: true
+  benchmark: false
+  report: true
