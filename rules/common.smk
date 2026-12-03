@@ -109,6 +109,7 @@ def read_sample_sheet(path):
 RESULTS = config.get("results_dir", "results")
 SAMPLESHEET = config["samplesheet"]
 REF = config["reference"]
+REF_REGION = config.get("reference_region") or ""
 FAI = REF + ".fai"
 DICT = config.get("dict", os.path.splitext(REF)[0] + ".dict")
 DBSNP = config["dbsnp"]

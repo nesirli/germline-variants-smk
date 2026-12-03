@@ -2,7 +2,7 @@ BROAD_URL = "https://storage.googleapis.com/gcp-public-data--broad-references/hg
 
 
 rule download_resources:
-    """Download the reference FASTA/indexes and the known sites used by BQSR."""
+    """Download the reference FASTA/indexes and BQSR known sites, or stream one contig of them."""
     output:
         fasta=REF,
         fai=FAI,
@@ -15,18 +15,37 @@ rule download_resources:
         RESULTS + "/logs/resources/download_reference_bundle.log",
     params:
         url=BROAD_URL,
+        region=REF_REGION,
+        fasta="Homo_sapiens_assembly38.fasta",
+        dbsnp="Homo_sapiens_assembly38.dbsnp138.vcf.gz",
+        mills="Mills_and_1000G_gold_standard.indels.hg38.vcf.gz",
     shell:
         r"""
         (
-            mkdir -p resources resources/gatk
-            fetch() {{ [ -s "$2" ] || wget -q "$1" -O "$2"; }}
-            fetch {params.url}/Homo_sapiens_assembly38.fasta {output.fasta}
-            fetch {params.url}/Homo_sapiens_assembly38.fasta.fai {output.fai}
-            fetch {params.url}/Homo_sapiens_assembly38.dict {output.dict}
-            fetch {params.url}/Homo_sapiens_assembly38.dbsnp138.vcf.gz {output.dbsnp}
-            fetch {params.url}/Homo_sapiens_assembly38.dbsnp138.vcf.gz.tbi {output.dbsnp_tbi}
-            fetch {params.url}/Mills_and_1000G_gold_standard.indels.hg38.vcf.gz {output.mills}
-            fetch {params.url}/Mills_and_1000G_gold_standard.indels.hg38.vcf.gz.tbi {output.mills_tbi}
+            if [ -n "{params.region}" ]; then
+                # Stream one contig over HTTP range requests. htslib caches the remote
+                # .fai/.tbi in the working directory, so run from a scratch directory.
+                root=$PWD
+                scratch=$(mktemp -d)
+                trap 'rm -rf "$scratch"' EXIT
+                cd "$scratch"
+                samtools faidx {params.url}/{params.fasta} {params.region} >$root/{output.fasta}
+                samtools faidx $root/{output.fasta}
+                samtools dict $root/{output.fasta} -o $root/{output.dict}
+                bcftools view -r {params.region} -Oz -o $root/{output.dbsnp} {params.url}/{params.dbsnp}
+                bcftools index -t -f $root/{output.dbsnp}
+                bcftools view -r {params.region} -Oz -o $root/{output.mills} {params.url}/{params.mills}
+                bcftools index -t -f $root/{output.mills}
+            else
+                fetch() {{ [ -s "$2" ] || wget -q "$1" -O "$2"; }}
+                fetch {params.url}/{params.fasta} {output.fasta}
+                fetch {params.url}/{params.fasta}.fai {output.fai}
+                fetch {params.url}/Homo_sapiens_assembly38.dict {output.dict}
+                fetch {params.url}/{params.dbsnp} {output.dbsnp}
+                fetch {params.url}/{params.dbsnp}.tbi {output.dbsnp_tbi}
+                fetch {params.url}/{params.mills} {output.mills}
+                fetch {params.url}/{params.mills}.tbi {output.mills_tbi}
+            fi
         ) >{log} 2>&1
         """
 

@@ -9,6 +9,8 @@ mode: wgs        # wgs | exome | panel
 targets: null
 
 # Reference genome and associated files.
+# Empty = full GRCh38 bundle. A contig name (e.g. chr20) streams only that contig (used by CI).
+reference_region: ""
 reference: resources/Homo_sapiens_assembly38.fasta
 dict: resources/Homo_sapiens_assembly38.dict
 dbsnp: resources/gatk/Homo_sapiens_assembly38.dbsnp138.vcf.gz
