@@ -66,3 +66,4 @@ if not SAMPLES:
             SAMPLESHEET
         )
     )
+GIAB_SAMPLES = [s for s in GIAB.get("samples", []) if s in SAMPLES]

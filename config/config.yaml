@@ -44,6 +44,7 @@ annotsv:
 giab:
   version: v5.0q
   dir: resources/giab
+  samples: [HG002]
 
 # Gene lists are optional one-symbol-per-line files; set to null to skip.
 prioritisation:
@@ -68,3 +69,4 @@ threads:
   manta: 8
   vep: 4
   mosdepth: 4
+  happy: 4

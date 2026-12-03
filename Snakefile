@@ -15,7 +15,7 @@ if MODE == "wgs":
 
 include: "rules/annotate.smk"
 include: "rules/prioritise.smk"
-# include: "rules/benchmark.smk"
+include: "rules/benchmark.smk"
 include: "rules/report.smk"
 
 
@@ -58,3 +58,16 @@ if MODE == "wgs":
             expand(
                 RESULTS + "/annot/{sample}/{sample}_sv_annotated.tsv", sample=SAMPLES
             ),
+
+
+rule benchmark:
+    input:
+        expand(
+            RESULTS + "/benchmark/{sample}/{sample}_happy.summary.csv",
+            sample=GIAB_SAMPLES,
+        ),
+        expand(
+            RESULTS + "/benchmark/{sample}/truvari/summary.json", sample=GIAB_SAMPLES
+        )
+        if MODE == "wgs"
+        else [],
