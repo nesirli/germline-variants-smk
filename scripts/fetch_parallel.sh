@@ -8,6 +8,7 @@ out=$2
 streams=${3:-16}
 chunks=$out.chunks
 
+url=$(curl -sSfIL -o /dev/null -w '%{url_effective}' "$url")  # follow redirects once
 size=$(curl -sSfIL "$url" | tr -d '\r' | awk 'tolower($1) == "content-length:" { n = $2 } END { print n }')
 [ -n "$size" ] && [ "$size" -gt 0 ] || { echo "could not get the size of $url" >&2; exit 1; }
 step=$(((size + streams - 1) / streams))
