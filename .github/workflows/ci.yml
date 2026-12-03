@@ -25,33 +25,57 @@ jobs:
           locked: true
           cache: true
 
-      - name: Dry Run
+      - name: Dry run (ci profile)
         run: pixi run dry
+
+      - name: Dry run (giab profile)
+        run: pixi run snakemake --profile profiles/giab -n
+
+      - name: Dry run (patient profile)
+        run: pixi run snakemake --profile profiles/patient -n
 
       - name: Lint
         run: pixi run lint
         continue-on-error: true
 
+  pipeline:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
 
-  # mini-test:
-  #   needs: checks
-  #   runs-on: ubuntu-latest
-  #   timeout-minutes: 30
-  #   steps:
-  #     - uses: actions/checkout@v4
-  #
-  #     - uses: prefix-dev/setup-pixi@v0.8.1
-  #       with:
-  #         environments: default
-  #         locked: true
-  #         cache: true
-  #
-  #     - name: Run mini pipeline
-  #       run: pixi run snakemake --profile profiles/ci
-  #
-  #     - name: Upload logs
-  #       if: failure()
-  #       uses: actions/upload-artifact@v4
-  #       with:
-  #         name: logs
-  #         path: results/**/logs/
+      - uses: prefix-dev/setup-pixi@v0.8.1
+        with:
+          environments: default
+          locked: true
+          cache: true
+
+      - name: Cache chr20 resources
+        uses: actions/cache@v4
+        with:
+          path: resources/ci
+          key: ci-resources-${{ hashFiles('config/ci.yaml', 'rules/resources.smk') }}
+
+      - name: Run pipeline (chr20)
+        run: pixi run ci
+
+      - name: Check variants were called
+        run: |
+          n=$(pixi run bcftools view -H results/ci/var/HG002/HG002_hc_final.vcf.gz | wc -l)
+          echo "final VCF records: $n"
+          test "$n" -gt 0
+
+      - name: Upload MultiQC report
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: multiqc
+          path: results/ci/qc/multiqc/
+
+      - name: Upload logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: results/ci/logs/
