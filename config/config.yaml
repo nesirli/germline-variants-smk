@@ -75,13 +75,14 @@ report:
   flank: 50             # bp of padding around SNVs/indels
   min_depth: 20         # the "% bases >= Nx" coverage metric
 
-# Threads per tool
+# Variant calling is split into chunks of this many Mb, run in parallel (WGS only).
+scatter_mb: 20
+
+# Threads per tool. `bwa` is the whole fastp | bwa-mem2 | samtools stream.
+# GATK steps run one thread per chunk, so they use no thread setting.
 threads:
-  fastqc: 2
-  trim_galore: 4
   bwa: 8
   samtools: 4
-  gatk: 4
   manta: 8
   vep: 4
   mosdepth: 4

@@ -20,8 +20,8 @@ rule sv_regions:
 rule call_svs:
     """Call structural variants per sample with Manta."""
     input:
-        bam=RESULTS + "/align/{sample}/{sample}_recalibrated.bam",
-        bai=RESULTS + "/align/{sample}/{sample}_recalibrated.bam.bai",
+        bam=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam",
+        bai=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam.bai",
         ref=REF,
         fai=FAI,
         bed=RESULTS + "/sv/call_regions.bed.gz",

@@ -1,62 +1,72 @@
 rule call_variants:
-    """Call variants per sample in GVCF mode with GATK HaplotypeCaller."""
+    """Recalibrate, call (GVCF mode) and genotype one shard with GATK."""
     input:
-        bam=RESULTS + "/align/{sample}/{sample}_recalibrated.bam",
-        bai=RESULTS + "/align/{sample}/{sample}_recalibrated.bam.bai",
+        bam=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam",
+        bai=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam.bai",
+        table=RESULTS + "/recal/{sample}/{sample}_recal_data.table",
         ref=REF,
         fai=FAI,
         dict=DICT,
         dbsnp=DBSNP,
         dbsnp_tbi=DBSNP + ".tbi",
     output:
-        gvcf=RESULTS + "/var/{sample}/{sample}_hc.g.vcf.gz",
-        tbi=RESULTS + "/var/{sample}/{sample}_hc.g.vcf.gz.tbi",
+        vcf=temp(RESULTS + "/var/{sample}/shards/{shard}.vcf.gz"),
+        tbi=temp(RESULTS + "/var/{sample}/shards/{shard}.vcf.gz.tbi"),
     log:
-        RESULTS + "/logs/var/{sample}_hc_call_variants.log",
-    threads: nthreads("gatk", 4)
+        RESULTS + "/logs/var/{sample}/{shard}_call_variants.log",
     params:
         java_opts=JAVA_OPTS,
-        intervals=INTERVALS,
+        interval=lambda wildcards: shard_interval(wildcards.shard),
+        padding=100 if MODE != "wgs" else 0,
+        prefix=RESULTS + "/var/{sample}/shards/{shard}",
     shell:
         """
         (
+            gatk --java-options '{params.java_opts}' ApplyBQSR \
+                -I {input.bam} \
+                -R {input.ref} \
+                -L {params.interval} \
+                -ip 500 \
+                --bqsr-recal-file {input.table} \
+                -O {params.prefix}.recal.bam
             gatk --java-options '{params.java_opts}' HaplotypeCaller \
                 -R {input.ref} \
-                -I {input.bam} \
-                -O {output.gvcf} \
-                --native-pair-hmm-threads {threads} \
+                -I {params.prefix}.recal.bam \
+                -L {params.interval} \
+                -ip {params.padding} \
                 -ERC GVCF \
-                {params.intervals} \
-                --dbsnp {input.dbsnp}
+                --native-pair-hmm-threads 1 \
+                --dbsnp {input.dbsnp} \
+                -O {params.prefix}.g.vcf.gz
+            gatk --java-options '{params.java_opts}' GenotypeGVCFs \
+                -R {input.ref} \
+                -V {params.prefix}.g.vcf.gz \
+                -L {params.interval} \
+                -ip {params.padding} \
+                --dbsnp {input.dbsnp} \
+                -O {output.vcf}
+            rm -f {params.prefix}.recal.bam {params.prefix}.recal.bai \
+                {params.prefix}.g.vcf.gz {params.prefix}.g.vcf.gz.tbi
         ) >{log} 2>&1
         """
 
 
 rule genotype_variants:
-    """Convert the per-sample GVCF to a genotyped VCF."""
+    """Join the per-shard calls into one VCF, dropping records duplicated at shard edges."""
     input:
-        gvcf=RESULTS + "/var/{sample}/{sample}_hc.g.vcf.gz",
-        tbi=RESULTS + "/var/{sample}/{sample}_hc.g.vcf.gz.tbi",
-        ref=REF,
-        fai=FAI,
-        dict=DICT,
-        dbsnp=DBSNP,
-        dbsnp_tbi=DBSNP + ".tbi",
+        vcfs=expand(RESULTS + "/var/{{sample}}/shards/{shard}.vcf.gz", shard=SHARDS),
+        tbis=expand(RESULTS + "/var/{{sample}}/shards/{shard}.vcf.gz.tbi", shard=SHARDS),
     output:
         vcf=RESULTS + "/var/{sample}/{sample}_hc_raw_variants.vcf.gz",
         tbi=RESULTS + "/var/{sample}/{sample}_hc_raw_variants.vcf.gz.tbi",
     log:
         RESULTS + "/logs/var/{sample}_hc_genotype_variants.log",
-    params:
-        java_opts=JAVA_OPTS,
+    threads: nthreads("samtools", 4)
     shell:
         """
         (
-            gatk --java-options '{params.java_opts}' GenotypeGVCFs \
-                -R {input.ref} \
-                -V {input.gvcf} \
-                -O {output.vcf} \
-                --dbsnp {input.dbsnp}
+            bcftools concat -a -D --threads {threads} -Oz -o {output.vcf} {input.vcfs}
+            bcftools index -t -f {output.vcf}
         ) >{log} 2>&1
         """
 

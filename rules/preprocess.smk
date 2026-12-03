@@ -43,7 +43,7 @@ rule align_reads:
 
 
 rule base_recalibrator:
-    """Build the BQSR recalibration table."""
+    """Build a BQSR table for one calling shard."""
     input:
         bam=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam",
         bai=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam.bai",
@@ -52,12 +52,12 @@ rule base_recalibrator:
         dict=DICT,
         known_sites=KNOWN_SITES,
     output:
-        table=RESULTS + "/recal/{sample}/{sample}_recal_data.table",
+        table=temp(RESULTS + "/recal/{sample}/shards/{shard}.table"),
     log:
-        RESULTS + "/logs/recal/{sample}_base_recalibrator.log",
-    threads: nthreads("gatk", 4)
+        RESULTS + "/logs/recal/{sample}/{shard}_base_recalibrator.log",
     params:
         java_opts=JAVA_OPTS,
+        interval=lambda wildcards: shard_interval(wildcards.shard),
         known_sites=lambda wildcards: " ".join(
             "--known-sites {}".format(path) for path in KNOWN_SITES
         ),
@@ -67,39 +67,30 @@ rule base_recalibrator:
             gatk --java-options '{params.java_opts}' BaseRecalibrator \
                 -I {input.bam} \
                 -R {input.ref} \
+                -L {params.interval} \
                 {params.known_sites} \
                 -O {output.table}
         ) >{log} 2>&1
         """
 
 
-rule apply_bqsr:
-    """Apply base quality score recalibration."""
+rule gather_bqsr_reports:
+    """Merge the per-shard BQSR tables into one."""
     input:
-        bam=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam",
-        bai=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam.bai",
-        table=RESULTS + "/recal/{sample}/{sample}_recal_data.table",
-        ref=REF,
-        fai=FAI,
-        dict=DICT,
+        tables=expand(RESULTS + "/recal/{{sample}}/shards/{shard}.table", shard=SHARDS),
     output:
-        bam=RESULTS + "/align/{sample}/{sample}_recalibrated.bam",
-        bai=RESULTS + "/align/{sample}/{sample}_recalibrated.bam.bai",
+        table=RESULTS + "/recal/{sample}/{sample}_recal_data.table",
     log:
-        RESULTS + "/logs/align/{sample}_apply_bqsr.log",
-    threads: nthreads("gatk", 4)
+        RESULTS + "/logs/recal/{sample}_gather_bqsr_reports.log",
     params:
         java_opts=JAVA_OPTS,
+        tables=lambda wildcards, input: " ".join("-I " + t for t in input.tables),
     shell:
         """
         (
-            gatk --java-options '{params.java_opts}' ApplyBQSR \
-                -I {input.bam} \
-                -R {input.ref} \
-                --bqsr-recal-file {input.table} \
-                --create-output-bam-index false \
-                -O {output.bam}
-            samtools index {output.bam}
+            gatk --java-options '{params.java_opts}' GatherBQSRReports \
+                {params.tables} \
+                -O {output.table}
         ) >{log} 2>&1
         """
 
@@ -107,8 +98,8 @@ rule apply_bqsr:
 rule collect_alignment_metrics:
     """Collect GATK alignment summary metrics."""
     input:
-        bam=RESULTS + "/align/{sample}/{sample}_recalibrated.bam",
-        bai=RESULTS + "/align/{sample}/{sample}_recalibrated.bam.bai",
+        bam=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam",
+        bai=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam.bai",
         ref=REF,
         fai=FAI,
         dict=DICT,
@@ -116,7 +107,6 @@ rule collect_alignment_metrics:
         metrics=RESULTS + "/align/{sample}/{sample}_alignment_summary.txt",
     log:
         RESULTS + "/logs/align/{sample}_collect_alignment_metrics.log",
-    threads: nthreads("gatk", 4)
     params:
         java_opts=JAVA_OPTS,
     shell:
@@ -133,14 +123,13 @@ rule collect_alignment_metrics:
 rule collect_insert_size_metrics:
     """Collect insert-size metrics and the histogram PDF."""
     input:
-        bam=RESULTS + "/align/{sample}/{sample}_recalibrated.bam",
-        bai=RESULTS + "/align/{sample}/{sample}_recalibrated.bam.bai",
+        bam=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam",
+        bai=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam.bai",
     output:
         metrics=RESULTS + "/align/{sample}/{sample}_insert_size_metrics.txt",
         histogram=RESULTS + "/align/{sample}/{sample}_insert_size_histogram.pdf",
     log:
         RESULTS + "/logs/align/{sample}_collect_insert_size_metrics.log",
-    threads: nthreads("gatk", 4)
     params:
         java_opts=JAVA_OPTS,
     shell:

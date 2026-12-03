@@ -1,8 +1,8 @@
 rule coverage:
     """Compute per-chromosome and target coverage with mosdepth."""
     input:
-        bam=RESULTS + "/align/{sample}/{sample}_recalibrated.bam",
-        bai=RESULTS + "/align/{sample}/{sample}_recalibrated.bam.bai",
+        bam=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam",
+        bai=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam.bai",
         targets=TARGETS if MODE != "wgs" else [],
     output:
         dist=RESULTS + "/qc/{sample}/{sample}.mosdepth.global.dist.txt",
@@ -68,7 +68,7 @@ rule igv_batch:
     """Write an IGV batch file for the top prioritised variants."""
     input:
         tsvs=prioritised_tsvs,
-        bam=RESULTS + "/align/{sample}/{sample}_recalibrated.bam",
+        bam=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam",
         ref=REF,
     output:
         batch=RESULTS + "/igv/{sample}/{sample}_igv_batch.txt",
@@ -86,8 +86,8 @@ rule igv_snapshots:
     """Take headless IGV screenshots of the top prioritised variants."""
     input:
         batch=RESULTS + "/igv/{sample}/{sample}_igv_batch.txt",
-        bam=RESULTS + "/align/{sample}/{sample}_recalibrated.bam",
-        bai=RESULTS + "/align/{sample}/{sample}_recalibrated.bam.bai",
+        bam=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam",
+        bai=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam.bai",
         ref=REF,
         fai=FAI,
     output:

@@ -1,8 +1,8 @@
 rule call_cnvs:
     """Call read-depth CNVs per sample with CNVnator."""
     input:
-        bam=RESULTS + "/align/{sample}/{sample}_recalibrated.bam",
-        bai=RESULTS + "/align/{sample}/{sample}_recalibrated.bam.bai",
+        bam=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam",
+        bai=RESULTS + "/align/{sample}/{sample}_marked_duplicates.bam.bai",
         ref=REF,
     output:
         root=RESULTS + "/cnv/{sample}/{sample}.root",

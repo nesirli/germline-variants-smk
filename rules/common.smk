@@ -34,6 +34,24 @@ def ena_fastq_url(run, read):
     )
 
 
+def make_shards(contigs, size):
+    """Split contigs into fixed-size calling chunks named chrom_start_end (1-based)."""
+    shards = []
+    for chrom in contigs:
+        length = GRCH38_LENGTHS[chrom]
+        for start in range(1, length + 1, size):
+            shards.append("{}_{}_{}".format(chrom, start, min(start + size - 1, length)))
+    return shards
+
+
+def shard_interval(shard):
+    """GATK interval for one shard: chr:start-end, or the targets BED outside WGS."""
+    if shard == "targets":
+        return TARGETS
+    chrom, start, end = shard.rsplit("_", 2)
+    return "{}:{}-{}".format(chrom, start, end)
+
+
 def core_outputs():
     """QC, alignment, SNV/indel calls and MultiQC for every sample."""
     out = expand(RESULTS + "/qc/{sample}/{sample}.fastp.html", sample=SAMPLES)
@@ -41,8 +59,8 @@ def core_outputs():
         RESULTS + "/align/{sample}/{sample}_{suffix}",
         sample=SAMPLES,
         suffix=[
-            "recalibrated.bam",
-            "recalibrated.bam.bai",
+            "marked_duplicates.bam",
+            "marked_duplicates.bam.bai",
             "alignment_summary.txt",
             "insert_size_metrics.txt",
             "insert_size_histogram.pdf",
@@ -151,9 +169,26 @@ THREADS = config.get("threads", {})
 JAVA_OPTS = config.get("java_opts", "-Xmx8g")
 MIN_DP = config["min_dp"]
 MIN_GQ = config["min_gq"]
-INTERVALS = "" if MODE == "wgs" else "-L {} -ip 100".format(TARGETS)
 CNV = config["cnv"]
 CNV_CHROMS = ["chr{}".format(c) for c in list(range(1, 23)) + ["X", "Y"]]
+# GRCh38 primary contig lengths, so calling shards are known before the reference is downloaded.
+GRCH38_LENGTHS = dict(
+    zip(
+        CNV_CHROMS,
+        [
+            248956422, 242193529, 198295559, 190214555, 181538259, 170805979,
+            159345973, 145138636, 138394717, 133797422, 135086622, 133275309,
+            114364328, 107043718, 101991189, 90338345, 83257441, 80373285,
+            58617616, 64444167, 46709983, 50818468, 156040895, 57227415,
+        ],
+    )
+)
+CALL_CONTIGS = [REF_REGION] if REF_REGION else CNV_CHROMS
+SHARDS = (
+    make_shards(CALL_CONTIGS, int(config.get("scatter_mb", 20) * 1_000_000))
+    if MODE == "wgs"
+    else ["targets"]
+)
 BWA_INDEX = [REF + ext for ext in (".0123", ".amb", ".ann", ".bwt.2bit.64", ".pac")]
 VEP = config["vep"]
 VEP_CACHE_DONE = "{}/{}_GRCh38.done".format(VEP["cache_dir"], VEP["version"])
