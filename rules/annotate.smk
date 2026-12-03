@@ -34,6 +34,8 @@ rule annotate_snv_indel_vep:
         vcf=RESULTS + "/annot/{sample}/{sample}_vep.vcf.gz",
         tbi=RESULTS + "/annot/{sample}/{sample}_vep.vcf.gz.tbi",
         stats=RESULTS + "/annot/{sample}/{sample}_vep_summary.html",
+    resources:
+        mem_mb=16000,
     log:
         RESULTS + "/logs/annot/{sample}_annotate_variants_snv_indel.log",
     threads: nthreads("vep", 4)

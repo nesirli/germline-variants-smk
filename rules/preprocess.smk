@@ -12,6 +12,8 @@ rule align_reads:
         metrics=RESULTS + "/align/{sample}/{sample}_duplicate_metrics.txt",
         json=RESULTS + "/qc/{sample}/{sample}.fastp.json",
         html=RESULTS + "/qc/{sample}/{sample}.fastp.html",
+    resources:
+        mem_mb=32000,
     log:
         RESULTS + "/logs/align/{sample}/align.log",
     threads: nthreads("bwa", 8)
@@ -53,6 +55,8 @@ rule base_recalibrator:
         known_sites=KNOWN_SITES,
     output:
         table=temp(RESULTS + "/recal/{sample}/shards/{shard}.table"),
+    resources:
+        mem_mb=5000,
     log:
         RESULTS + "/logs/recal/{sample}/{shard}_base_recalibrator.log",
     params:

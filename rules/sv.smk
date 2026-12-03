@@ -29,6 +29,8 @@ rule call_svs:
     output:
         vcf=RESULTS + "/sv/{sample}/{sample}_sv_raw.vcf.gz",
         tbi=RESULTS + "/sv/{sample}/{sample}_sv_raw.vcf.gz.tbi",
+    resources:
+        mem_mb=16000,
     log:
         RESULTS + "/logs/sv/{sample}/call_svs.log",
     threads: nthreads("manta", 4)

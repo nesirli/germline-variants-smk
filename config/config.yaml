@@ -30,8 +30,8 @@ steps:
 min_dp: 10
 min_gq: 10
 
-# Heap size passed to GATK Java tools.
-java_opts: "-Xmx8g"
+# Heap size for each GATK job. Many chunk jobs run at once, so keep this small.
+java_opts: "-Xmx4g"
 
 # CNVnator (WGS)
 cnv:
@@ -78,12 +78,13 @@ report:
 # Variant calling is split into chunks of this many Mb, run in parallel (WGS only).
 scatter_mb: 20
 
-# Threads per tool. `bwa` is the whole fastp | bwa-mem2 | samtools stream.
-# GATK steps run one thread per chunk, so they use no thread setting.
+# Threads per tool. Snakemake lowers any value above --cores to --cores, so these
+# maxima fit a laptop and a large HPC node alike. `bwa` is the whole
+# fastp | bwa-mem2 | samtools stream. GATK runs one thread per chunk.
 threads:
-  bwa: 8
-  samtools: 4
-  manta: 8
-  vep: 4
+  bwa: 64
+  samtools: 8
+  manta: 64
+  vep: 32
   mosdepth: 4
-  happy: 4
+  happy: 32

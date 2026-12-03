@@ -12,6 +12,8 @@ rule call_variants:
     output:
         vcf=temp(RESULTS + "/var/{sample}/shards/{shard}.vcf.gz"),
         tbi=temp(RESULTS + "/var/{sample}/shards/{shard}.vcf.gz.tbi"),
+    resources:
+        mem_mb=5000,
     log:
         RESULTS + "/logs/var/{sample}/{shard}_call_variants.log",
     params:

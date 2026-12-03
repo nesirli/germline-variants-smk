@@ -113,6 +113,8 @@ rule build_bwa_index:
         fai=FAI,
     output:
         BWA_INDEX,
+    resources:
+        mem_mb=64000,
     log:
         RESULTS + "/logs/reference/build_bwa_index.log",
     shell:
