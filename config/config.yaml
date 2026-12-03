@@ -53,6 +53,7 @@ annotsv:
 giab:
   version: v5.0q
   dir: resources/giab
+  fastq_manifest: config/giab_fastq_urls.tsv   # ~30x HG002 reads, downloaded by the giab profile
   samples: [HG002]
 
 # Gene lists are optional one-symbol-per-line files; set to null to skip.

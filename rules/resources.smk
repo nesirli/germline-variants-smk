@@ -71,6 +71,41 @@ rule download_ena_fastq:
         """
 
 
+rule download_giab_fastq:
+    """Download the GIAB HG002 HiSeq FASTQs listed in the manifest and join them per mate."""
+    input:
+        manifest=GIAB["fastq_manifest"],
+    output:
+        "data/giab/HG002_R{read}.fastq.gz",
+    log:
+        RESULTS + "/logs/resources/download_giab_fastq_R{read}.log",
+    wildcard_constraints:
+        read="[12]",
+    params:
+        parts="data/giab/parts",
+    shell:
+        """
+        (
+            mkdir -p {params.parts}
+            column=$(( {wildcards.read} ))
+            grep -v -e '^#' -e '^r1' {input.manifest} | cut -f $column >{params.parts}/R{wildcards.read}.urls
+            while read -r url; do
+                part={params.parts}/$(basename $url)
+                [ -s $part.done ] || {{ wget -nv -c $url -O $part && touch $part.done; }}
+            done <{params.parts}/R{wildcards.read}.urls
+            : >{output}.part
+            while read -r url; do
+                cat {params.parts}/$(basename $url) >>{output}.part
+            done <{params.parts}/R{wildcards.read}.urls
+            gzip -t {output}.part
+            mv {output}.part {output}
+            while read -r url; do
+                rm -f {params.parts}/$(basename $url) {params.parts}/$(basename $url).done
+            done <{params.parts}/R{wildcards.read}.urls
+        ) >{log} 2>&1
+        """
+
+
 rule build_bwa_index:
     """Build the BWA index from the reference FASTA."""
     input:
