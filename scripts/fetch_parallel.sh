@@ -14,19 +14,22 @@ step=$(((size + streams - 1) / streams))
 mkdir -p "$chunks"
 echo "$url: $size bytes in $streams chunks"
 
+filesize() { stat -c %s "$1" 2>/dev/null || stat -f %z "$1"; }
+
 fetch_chunk() {
     local i=$1 from=$(($1 * step)) to=$((($1 + 1) * step - 1))
     [ "$to" -lt "$size" ] || to=$((size - 1))
     [ -e "$chunks/$i.done" ] && return 0
-    curl -sSf --retry 10 --retry-all-errors --retry-delay 30 -r "$from-$to" -o "$chunks/$i" "$url"
-    [ "$(stat -c %s "$chunks/$i" 2>/dev/null || stat -f %z "$chunks/$i")" -eq $((to - from + 1)) ]
-    touch "$chunks/$i.done"
+    curl -sSf --retry 10 --retry-all-errors --retry-delay 30 -r "$from-$to" -o "$chunks/$i" "$url" &&
+        [ "$(filesize "$chunks/$i")" -eq $((to - from + 1)) ] &&
+        touch "$chunks/$i.done"
 }
-export -f fetch_chunk
+export -f filesize fetch_chunk
 export url size step chunks
 
 seq 0 $((streams - 1)) | xargs -P "$streams" -I{} bash -c 'fetch_chunk {}'
 
 for i in $(seq 0 $((streams - 1))); do cat "$chunks/$i"; done >"$out.part"
+[ "$(filesize "$out.part")" -eq "$size" ] || { echo "size mismatch, expected $size bytes" >&2; exit 1; }
 mv "$out.part" "$out"
 rm -rf "$chunks"
