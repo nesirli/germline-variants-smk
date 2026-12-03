@@ -59,7 +59,7 @@ rule download_sra_fastq:
         RESULTS + "/logs/resources/download_{run}.log",
     wildcard_constraints:
         run=r"[EDS]RR\d+",
-    threads: nthreads("download", 16)
+    threads: nthreads("download", 8)
     params:
         url="https://sra-pub-run-odp.s3.amazonaws.com/sra/{run}/{run}",
         tmp="data/sra/{run}.tmp",
