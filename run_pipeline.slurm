@@ -1,12 +1,12 @@
 #!/bin/bash
 #SBATCH --job-name=germline
 #SBATCH --nodes=1
-#SBATCH --cpus-per-task=32
-#SBATCH --mem=128G
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=115G
 #SBATCH --time=4-00:00:00
 #SBATCH --output=slurm-%x-%j.out
-##SBATCH --partition=compute
-##SBATCH --account=nesirli
+#SBATCH --partition=compute
+#SBATCH --account=nesirli
 
 # Runs the whole pipeline inside this one job, on one node.
 #
