@@ -59,7 +59,7 @@ if MODE == "wgs":
                     -c {input.vcf} \
                     --includebed {input.bed} \
                     --passonly \
-                    --pick ambiguous \
+                    --pick ac \
                     --pctseq 0 \
                     -o {params.outdir}
             ) >{log} 2>&1
