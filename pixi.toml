@@ -92,8 +92,10 @@ bedtools    = ">=2.31.1"
 # Feature: Headless IGV visual verification
 # ------------------------------------------------------------------------------
 [feature.igv.dependencies]
-igv                              = ">=2.17.4"
-xorg-x11-server-xvfb-cos7-x86_64 = "*"
+igv = ">=2.17.4"
+
+[feature.igv.target.linux-64.dependencies]
+xorg-xvfb-server = ">=21.1"   # virtual display for headless IGV snapshots
 
 # ------------------------------------------------------------------------------
 # Environment definitions

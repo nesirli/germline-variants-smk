@@ -98,7 +98,14 @@ rule igv_snapshots:
         """
         (
             mkdir -p {output.snapshots}
-            pixi run -e igv xvfb-run -a igv -b {input.batch}
+            pixi run -e igv bash -c '
+                display=$((RANDOM % 400 + 100))
+                Xvfb :$display -screen 0 1600x1200x24 -nolisten tcp &
+                xvfb=$!
+                trap "kill $xvfb" EXIT
+                sleep 3
+                DISPLAY=:$display igv -b {input.batch}
+            '
         ) >{log} 2>&1
         """
 
