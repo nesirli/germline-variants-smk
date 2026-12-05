@@ -32,17 +32,30 @@ sra-tools = ">=3.1"
 pigz = ">=2.8"
 
 # ------------------------------------------------------------------------------
-# Feature: Legacy Python 2.7 tools (Manta SV caller & Illumina hap.py; linux-64 only)
+# Feature: Illumina hap.py with RTG vcfeval (Python 2.7; linux-64 only)
 # ------------------------------------------------------------------------------
 [feature.legacy-py2]
 platforms = ["linux-64"]
 
 [feature.legacy-py2.dependencies]
+python    = "2.7.*"
+"hap.py"  = ">=0.3.15"
+rtg-tools = ">=3.12"
+samtools  = ">=1.15"
+bcftools  = ">=1.15"
+
+# ------------------------------------------------------------------------------
+# Feature: Manta SV caller (Python 2.7; linux-64 only). Its binaries link
+# Boost 1.85, which hap.py's Boost pin rules out, so it has its own env.
+# ------------------------------------------------------------------------------
+[feature.manta]
+platforms = ["linux-64"]
+
+[feature.manta.dependencies]
 python   = "2.7.*"
 manta    = ">=1.6.0"
-"hap.py" = ">=0.3.15"
+libboost = "1.85.*"
 samtools = ">=1.15"
-bcftools = ">=1.15"
 
 # ------------------------------------------------------------------------------
 # Feature: SV benchmarking with Truvari (pywfa/bwapy deps; linux-64 only)
@@ -88,6 +101,7 @@ xorg-x11-server-xvfb-cos7-x86_64 = "*"
 [environments]
 default    = { solve-group = "default" }
 legacy-py2 = { features = ["legacy-py2"], no-default-feature = true }
+manta      = { features = ["manta"], no-default-feature = true }
 benchmark  = { features = ["benchmark"], no-default-feature = true }
 cnvnator   = { features = ["cnvnator"], no-default-feature = true }
 annotation = { features = ["annotation"], no-default-feature = true }

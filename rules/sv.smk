@@ -40,12 +40,12 @@ rule call_svs:
         """
         (
             rm -rf {params.rundir}
-            pixi run -e legacy-py2 configManta.py \
+            pixi run -e manta configManta.py \
                 --bam {input.bam} \
                 --referenceFasta {input.ref} \
                 --callRegions {input.bed} \
                 --runDir {params.rundir}
-            pixi run -e legacy-py2 python {params.rundir}/runWorkflow.py -m local -j {threads}
+            pixi run -e manta python {params.rundir}/runWorkflow.py -m local -j {threads}
             cp {params.rundir}/results/variants/diploidSV.vcf.gz {output.vcf}
             cp {params.rundir}/results/variants/diploidSV.vcf.gz.tbi {output.tbi}
         ) >{log} 2>&1
