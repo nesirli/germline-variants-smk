@@ -100,7 +100,7 @@ rule igv_snapshots:
             mkdir -p {output.snapshots}
             pixi run -e igv bash -c '
                 display=$((RANDOM % 400 + 100))
-                Xvfb :$display -screen 0 1600x1200x24 -nolisten tcp &
+                Xvfb :$display -xkbdir $CONDA_PREFIX/share/xkeyboard-config-2 -screen 0 1600x1200x24 -nolisten tcp &
                 xvfb=$!
                 trap "kill $xvfb" EXIT
                 sleep 3
