@@ -25,7 +25,7 @@ cd germline-variants-smk
 pixi install --all
 
 pixi run resources   # reference, indexes, VEP/AnnotSV caches, GIAB truth sets, GIAB + patient FASTQs
-pixi run giab        # HG002 ~30x with benchmarking
+pixi run giab        # HG002 ~60x with benchmarking
 pixi run patient     # PGP-UK personal genome with report
 ```
 
@@ -40,7 +40,7 @@ The downloads are about 300 GB in total. CNVnator, Manta, hap.py and Truvari onl
 | Profile | Data | Runs |
 | :-- | :-- | :-- |
 | `ci` | Tiny HG002 FASTQs in `data/ci`, chr20 only | QC, alignment, SNV/indel calling |
-| `giab` | GIAB HG002 NIST HiSeq 2×148 bp, ~30x | Everything, plus hap.py and Truvari |
+| `giab` | GIAB HG002 NIST HiSeq 2×148 bp, ~60x | Everything, plus hap.py and Truvari |
 | `patient` | PGP-UK `uk33D02F` (SRA `ERR1726428`), ~37x | Everything, plus IGV snapshots and HTML report |
 
 Each profile loads `config/config.yaml` and then its own override, `config/<profile>.yaml`. The `steps:` block in the config switches parts of the pipeline on and off.
@@ -74,9 +74,52 @@ data/ci/             tiny test FASTQs (tracked)
 
 | Class | Caller | Precision | Recall | F1 |
 | :-- | :-- | :-: | :-: | :-: |
-| SNV | GATK HaplotypeCaller | TBD | TBD | TBD |
-| Indel | GATK HaplotypeCaller | TBD | TBD | TBD |
-| SV | Manta | TBD | TBD | TBD |
+| SNV | GATK HaplotypeCaller | 0.995 | 0.950 | 0.972 |
+| Indel | GATK HaplotypeCaller | 0.980 | 0.868 | 0.920 |
+| SV | Manta | 0.727 | 0.249 | 0.370 |
+
+Manta with short reads misses most insertions in the v5.0q truth set, so SV recall is low. Raw outputs: [`docs/benchmark/`](docs/benchmark/).
+
+## Runtime and resources
+
+Measured on one 16-core node with 110 GB given to Snakemake:
+
+| | GIAB HG002 (~60x) | Patient (~37x) |
+| :-- | :-: | :-: |
+| FASTQ to final report | ~22 h | ~12.7 h |
+| of which alignment + markdup | ~13.5 h | ~6.8 h |
+
+Disk use is about 450 GB with both samples (inputs ~255 GB, results ~176 GB, mostly BAMs).
+
+## Example output
+
+- [HG002 report](docs/example_report.html) and [MultiQC report](docs/multiqc_report.html) (download to view)
+- [Pipeline DAG](docs/pipeline_dag.png)
+
+![IGV snapshot of a tier 1 variant](docs/img/tier1_chr18_36156521_36156521.png)
+
+The patient data is public under PGP-UK's open consent, but individual findings are not published here out of respect for the participant.
+
+## Requirements for HPC
+
+- linux-64 node with [Pixi](https://pixi.sh); every tool comes from `pixi.lock`, no modules or containers needed.
+- 16 cores and ~110 GB RAM recommended; threads and memory scale to the allocation.
+- ~450 GB scratch disk.
+- Internet for `pixi run resources`. If compute nodes are offline, run it on a login or transfer node first.
+- No display needed: IGV runs under a bundled Xvfb.
+
+## Tools and versions
+
+| Step | Tool |
+| :-- | :-- |
+| Workflow | Snakemake 9.27, Pixi |
+| QC | fastp 1.4, mosdepth 0.3.14, MultiQC 1.35 |
+| Alignment | bwa-mem2 2.3, samtools 1.24 |
+| SNV/indel | GATK 4.6.2, bcftools 1.21 |
+| CNV / SV | CNVnator 0.4.1, Manta 1.6.0 |
+| Annotation | Ensembl VEP 116, AnnotSV 3.5 |
+| Benchmark | hap.py 0.3.15 (vcfeval, RTG 3.13), Truvari 5.5 |
+| Visualisation | IGV 2.19 |
 
 ## Disclaimer
 
