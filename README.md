@@ -33,15 +33,15 @@ On a SLURM cluster, submit it as one job: `sbatch run_pipeline.slurm all` (or `g
 
 To run everything in one go on any machine, use `./run_all.sh`: it downloads all inputs, then runs GIAB and patient back to back. Threads and memory adapt to the machine or the SLURM allocation.
 
-The downloads are about 300 GB in total. CNVnator, Manta, hap.py and Truvari only install on linux-64.
+The downloads are about 255 GB in total. CNVnator, Manta, hap.py and Truvari only install on linux-64.
 
 ## Profiles
 
 | Profile | Data | Runs |
 | :-- | :-- | :-- |
 | `ci` | Tiny HG002 FASTQs in `data/ci`, chr20 only | QC, alignment, SNV/indel calling |
-| `giab` | GIAB HG002 NIST HiSeq 2×148 bp, ~60x | Everything, plus hap.py and Truvari |
-| `patient` | PGP-UK `uk33D02F` (SRA `ERR1726428`), ~37x | Everything, plus IGV snapshots and HTML report |
+| `giab` | GIAB HG002 NIST HiSeq 2×148 bp, ~60x | Everything, including hap.py and Truvari |
+| `patient` | PGP-UK `uk33D02F` (SRA `ERR1726428`), ~37x | Everything except benchmarking |
 
 Each profile loads `config/config.yaml` and then its own override, `config/<profile>.yaml`. The `steps:` block in the config switches parts of the pipeline on and off.
 
@@ -51,6 +51,7 @@ Each profile loads `config/config.yaml` and then its own override, `config/<prof
 pixi run ci          # chr20 smoke test (~7 min, what GitHub Actions runs)
 pixi run dry         # dry run of the ci profile
 pixi run lint        # snakemake --lint
+pixi run dag         # redraw docs/pipeline_dag.png
 ```
 
 Targets for a single stage: `resources`, `cnv_sv`, `prioritise`, `benchmark`, `report`. For example:
@@ -67,6 +68,9 @@ rules/               one .smk per stage; shared helpers in common.smk
 scripts/             prioritisation, IGV batch and report scripts
 config/              base config, profile overrides, samplesheets, GIAB FASTQ URL list
 profiles/            ci, giab, patient
+run_all.sh           downloads, then giab and patient back to back
+run_pipeline.slurm   the same as one SLURM job
+docs/                DAG, example reports, benchmark summaries
 data/ci/             tiny test FASTQs (tracked)
 ```
 
@@ -75,8 +79,8 @@ data/ci/             tiny test FASTQs (tracked)
 | Class | Caller | Precision | Recall | F1 |
 | :-- | :-- | :-: | :-: | :-: |
 | SNV | GATK HaplotypeCaller | 0.995 | 0.950 | 0.972 |
-| Indel | GATK HaplotypeCaller | 0.980 | 0.868 | 0.920 |
-| SV | Manta | 0.727 | 0.249 | 0.370 |
+| Indel | GATK HaplotypeCaller | 0.981 | 0.868 | 0.921 |
+| SV | Manta | 0.727 | 0.249 | 0.371 |
 
 Manta with short reads misses most insertions in the v5.0q truth set, so SV recall is low. Raw outputs: [`docs/benchmark/`](docs/benchmark/).
 
@@ -115,7 +119,7 @@ The patient data is public under PGP-UK's open consent, but individual findings 
 | Workflow | Snakemake 9.27, Pixi |
 | QC | fastp 1.4, mosdepth 0.3.14, MultiQC 1.35 |
 | Alignment | bwa-mem2 2.3, samtools 1.24 |
-| SNV/indel | GATK 4.6.2, bcftools 1.21 |
+| SNV/indel | GATK 4.6.2, bcftools 1.24 |
 | CNV / SV | CNVnator 0.4.1, Manta 1.6.0 |
 | Annotation | Ensembl VEP 116, AnnotSV 3.5 |
 | Benchmark | hap.py 0.3.15 (vcfeval, RTG 3.13), Truvari 5.5 |

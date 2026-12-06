@@ -99,4 +99,4 @@ with open(inp.template) as handle:
 with open(snakemake.output.html, "w") as out:
     out.write(html)
 
-print("Rendered report for {}".format(context["sample"]), file=sys.stderr)
+print("rendered report for {}".format(context["sample"]), file=sys.stderr)

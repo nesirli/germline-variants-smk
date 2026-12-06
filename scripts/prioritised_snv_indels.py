@@ -128,4 +128,4 @@ with open(snakemake.output.tsv, "w", newline="") as out:
     writer.writeheader()
     writer.writerows(rows)
 
-print("Wrote {} variants".format(len(rows)), file=sys.stderr)
+print("wrote {} variants".format(len(rows)), file=sys.stderr)

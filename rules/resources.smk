@@ -124,7 +124,7 @@ rule build_bwa_index:
     resources:
         mem_mb=64000,
     log:
-        RESULTS + "/logs/reference/build_bwa_index.log",
+        RESULTS + "/logs/resources/build_bwa_index.log",
     shell:
         """
         (

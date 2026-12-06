@@ -1,4 +1,4 @@
-# GIAB profile: full 30x HG002 WGS, benchmarked against the GIAB truth sets.
+# GIAB profile: full ~60x HG002 WGS, benchmarked against the GIAB truth sets.
 samplesheet: config/samples.giab.tsv
 results_dir: results/giab
 

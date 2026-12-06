@@ -13,7 +13,7 @@
 # Usage:   sbatch run_pipeline.slurm <ci|giab|patient|all> [extra snakemake args]
 # Example: sbatch run_pipeline.slurm all             # downloads, then giab, then patient
 #          sbatch run_pipeline.slurm giab
-#          sbatch run_pipeline.slurm giab benchmark      # only one target
+#          sbatch run_pipeline.slurm giab benchmark   # only one target
 #
 # If compute nodes have no internet, first run `pixi run resources` on a login or
 # transfer node. Re-submitting resumes where the last job stopped.
